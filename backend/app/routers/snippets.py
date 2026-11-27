@@ -23,7 +23,7 @@ def save_snippet(
     user: dict = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    user_id = UUID(user["id"])
+    user_id = user["id"]
 
     if not db.get(Profile, user_id):
         raise HTTPException(
@@ -71,7 +71,7 @@ def remove_bookmark(
     user: dict = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    user_id = UUID(user["id"])
+    user_id = user["id"]
 
     bookmark = db.scalar(
         select(SnippetBookmark).where(
@@ -94,7 +94,7 @@ def get_saved_snippets(
     user: dict = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    user_id = UUID(user["id"])
+    user_id = user["id"]
 
     results = db.execute(
         select(SnippetBookmark, Snippet, Category)

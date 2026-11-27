@@ -1,3 +1,4 @@
+
 import json
 import httpx
 
@@ -10,18 +11,19 @@ URL = "https://openrouter.ai/api/v1/chat/completions"
 def parse_json(content):
     if isinstance(content, list):
         content = "".join(
-            item.get("text", "") for item in content
+            item.get("text", "")
+            for item in content
             if isinstance(item, dict)
         )
 
     if not isinstance(content, str) or not content.strip():
-        raise ValueError("Empty AI response")
+        raise ValueError("Empty AI response content")
 
     start = content.find("{")
     end = content.rfind("}")
 
     if start == -1 or end == -1:
-        raise ValueError("Invalid JSON response")
+        raise ValueError(f"No JSON object found: {content[:200]}")
 
     result = json.loads(content[start:end + 1])
 
@@ -35,11 +37,11 @@ def generate_json(prompt):
     if not settings.OPENROUTER_API_KEY:
         raise HTTPException(500, "OpenRouter API key is missing")
 
-    models = [
+    models = list(dict.fromkeys(
         model.strip()
         for model in settings.OPENROUTER_MODELS.split(",")
         if model.strip().endswith(":free")
-    ]
+    ))
 
     if not models:
         raise HTTPException(500, "No free OpenRouter models configured")
@@ -49,9 +51,7 @@ def generate_json(prompt):
         "Content-Type": "application/json"
     }
 
-    errors = []
-
-    with httpx.Client(timeout=45) as client:
+    with httpx.Client(timeout=60) as client:
         for model in models:
             try:
                 response = client.post(
@@ -59,9 +59,12 @@ def generate_json(prompt):
                     headers=headers,
                     json={
                         "model": model,
-                        "messages": [{"role": "user", "content": prompt}],
+                        "messages": [
+                            {"role": "user", "content": prompt}
+                        ],
                         "temperature": 0.2,
-                        "max_tokens": 400
+                        "max_tokens": 2500,
+                        "response_format": {"type": "json_object"}
                     }
                 )
 
@@ -71,16 +74,38 @@ def generate_json(prompt):
                     )
 
                 data = response.json()
-                result = parse_json(
-                    data["choices"][0]["message"]["content"]
-                )
+                choices = data.get("choices", [])
+
+                if not choices:
+                    raise ValueError(f"No choices returned: {str(data)[:300]}")
+
+                message = choices[0].get("message", {})
+                content = message.get("content")
+
+                if not content:
+                    raise ValueError(
+                        f"Empty content. Finish reason: "
+                        f"{choices[0].get('finish_reason')}. "
+                        f"Message fields: {list(message.keys())}"
+                    )
+
+                result = parse_json(content)
 
                 print(f"AI model used: {model}")
                 return result
 
-            except (httpx.HTTPError, RuntimeError, ValueError, KeyError, IndexError) as error:
-                errors.append(f"{model}: {error}")
+            except (
+                httpx.HTTPError,
+                RuntimeError,
+                ValueError,
+                KeyError,
+                IndexError
+            ) as error:
                 print(f"Model failed: {model} - {error}")
+
+                if "429" in str(error):
+                    print("OpenRouter rate limit reached. Stopping retries.")
+                    break
 
     raise HTTPException(
         status_code=503,

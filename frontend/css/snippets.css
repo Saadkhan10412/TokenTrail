@@ -651,3 +651,68 @@
         padding-top: 0.45rem;
     }
 }
+
+.reel-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.reel-actions .reel-more,
+.save-snippet {
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    font: 500 0.6rem var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.reel-actions .reel-more {
+    margin-top: 1rem;
+}
+
+.reel-actions .save-snippet {
+    margin-top: 1rem;
+}
+
+.save-snippet:hover,
+.save-snippet:focus-visible {
+    border-color: var(--red);
+    background: var(--red);
+    color: var(--white);
+}
+
+.save-snippet:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.dialog-head .save-snippet {
+    flex-shrink: 0;
+    margin: 0 auto 0 0;
+}
+
+.dialog-head .save-snippet:hover,
+.dialog-head .save-snippet:focus-visible {
+    border-color: var(--red);
+    background: var(--red);
+    color: var(--white);
+}
+
+@media (max-width: 600px) {
+    .reel-actions {
+        gap: 0.5rem;
+    }
+
+    .reel-actions .reel-more,
+    .reel-actions .save-snippet {
+        margin-top: 0.65rem;
+        padding: 0.5rem 0.6rem;
+        font-size: 0.55rem;
+    }
+}

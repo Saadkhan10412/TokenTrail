@@ -40,3 +40,16 @@ class UserActivity(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     user = relationship("Profile", back_populates="activities")
+
+
+class SnippetGeneration(Base):
+    __tablename__ = "snippet_generations"
+    __table_args__ = (
+        UniqueConstraint("generation_date", name="snippet_generations_date_unique"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    generation_date: Mapped[date] = mapped_column(Date, nullable=False)
+    article_count: Mapped[int] = mapped_column(BigInteger, server_default="0", nullable=False)
+    evergreen_count: Mapped[int] = mapped_column(BigInteger, server_default="0", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)

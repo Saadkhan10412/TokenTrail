@@ -1,8 +1,8 @@
 
 from datetime import datetime
 
-from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import select, delete, text
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import SessionLocal
 from app.models.content import Article, Category, Source
@@ -17,13 +17,15 @@ AI_SUMMARY_CATEGORIES = {
 
 
 def ingest_articles():
+    print("Fetching latest articles...")
     results = fetch_feeds()
-    db = SessionLocal()
 
+    db = SessionLocal()
     inserted = 0
     skipped = 0
     failed = 0
     ai_calls = 0
+    articles_to_insert = []
 
     try:
         categories = {
@@ -40,36 +42,28 @@ def ingest_articles():
 
         for articles in results.values():
             for item in articles:
-                url = item["url"]
-
-                if url in seen:
-                    continue
-
-                seen.add(url)
-
                 try:
-                    existing = db.scalar(
-                        select(Article.id).where(
-                            Article.original_url == url
-                        )
-                    )
+                    url = item.get("url")
 
-                    if existing:
+                    if not url or url in seen:
                         skipped += 1
-                        print(f"Already exists: {item['title']}")
                         continue
+
+                    seen.add(url)
 
                     print(f"\nProcessing: {item['title']}")
 
                     if item.get("category") in AI_SUMMARY_CATEGORIES:
-                        if not item["summary"].strip():
+                        description = item.get("summary") or ""
+
+                        if not description.strip():
                             skipped += 1
                             print("Skipped: No article description")
                             continue
 
                         ai = process_article(
                             title=item["title"],
-                            intro=item["summary"],
+                            intro=description,
                             source=item["source"]
                         )
 
@@ -85,7 +79,7 @@ def ingest_articles():
                         topic_category = ai["topic_category"]
 
                     else:
-                        summary = item["summary"]
+                        summary = item.get("summary") or ""
                         feed_category = item["category"]
                         topic_category = "artificial-intelligence"
 
@@ -101,7 +95,7 @@ def ingest_articles():
                         category_id=category_id,
                         title=item["title"],
                         summary=summary,
-                        content=item["summary"],
+                        content=item.get("summary"),
                         original_url=url,
                         published_at=datetime.fromisoformat(
                             item["published"]
@@ -109,29 +103,43 @@ def ingest_articles():
                         feed_category=feed_category
                     )
 
-                    db.add(article)
-                    db.commit()
-
-                    inserted += 1
-                    print("Saved:", feed_category)
-
-                except IntegrityError:
-                    db.rollback()
-                    skipped += 1
-                    print("Skipped: Duplicate article")
+                    articles_to_insert.append(article)
 
                 except Exception as error:
-                    db.rollback()
                     failed += 1
-                    print(f"Failed: {item['title']} - {error}")
+                    print(f"Failed: {item.get('title', 'Unknown')} - {error}")
 
-        print("\nIngestion complete")
+        if not articles_to_insert:
+            print("\nNo valid articles found.")
+            print("Existing articles have been preserved.")
+            return
+
+        print(f"\nNew articles prepared: {len(articles_to_insert)}")
+        print("Replacing previous article feed...")
+
+        db.execute(text("DELETE FROM public.article_views"))
+        db.execute(text("DELETE FROM public.article_tags"))
+        db.execute(delete(Article))
+
+        db.add_all(articles_to_insert)
+        db.commit()
+
+        inserted = len(articles_to_insert)
+
+        print("\nArticle feed refreshed successfully")
+
+    except Exception as error:
+        db.rollback()
+        failed += 1
+        print(f"\nIngestion failed: {error}")
+        print("Previous article feed has been preserved.")
+
+    finally:
+        print(f"\nIngestion complete")
         print(f"Saved: {inserted}")
         print(f"Skipped: {skipped}")
         print(f"Failed: {failed}")
         print(f"AI requests: {ai_calls}")
-
-    finally:
         db.close()
 
 

@@ -76,3 +76,88 @@ document.getElementById("achievement-grid").innerHTML = achievements.map(item =>
         <p>${item.description}</p>
     </article>
 `).join("");
+
+
+const API_URL = "http://127.0.0.1:8000";
+const token = localStorage.getItem("tokentrail_access_token");
+
+const savedList = document.getElementById("saved-list");
+const savedTabs = document.querySelectorAll(".saved-tab");
+
+const savedEndpoints = {
+    snippets: "/snippets/bookmarks",
+    articles: "/articles/bookmarks",
+    models: "/models/bookmarks"
+};
+
+let activeSavedType = "snippets";
+
+async function loadSavedContent(type) {
+    activeSavedType = type;
+    savedList.innerHTML = '<p class="loading-state">Loading...</p>';
+
+    if (!token) {
+        savedList.innerHTML = "<p>Please log in to view saved content.</p>";
+        return;
+    }
+
+    try {
+        const response = await fetch(API_URL + savedEndpoints[type], {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not load saved content.");
+        }
+
+        const data = await response.json();
+        const items = Array.isArray(data) ? data : data.items || [];
+
+        if (!items.length) {
+            savedList.innerHTML = "<p class='loading-state'>Nothing saved here yet.</p>";
+            return;
+        }
+
+        savedList.innerHTML = items.map(item => `
+        <article class="saved-item" data-snippet-id="${escapeHTML(item.id)}">
+            <div>
+                <span class="saved-category">${escapeHTML(item.category || item.model_type || type)}</span>
+                <h3>${escapeHTML(item.title || item.name)}</h3>
+            </div>
+            <span>↗</span>
+        </article>
+    `).join("");
+
+    } catch (error) {
+        savedList.innerHTML = `<p class="loading-state">${error.message}</p>`;
+    }
+}
+
+savedList.addEventListener("click", event => {
+    const item = event.target.closest(".saved-item");
+    if (!item || activeSavedType !== "snippets") return;
+
+    window.location.href = `snippets.html?id=${encodeURIComponent(item.dataset.snippetId)}`;
+});
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+savedTabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+        savedTabs.forEach(item => item.classList.remove("active"));
+        tab.classList.add("active");
+        loadSavedContent(tab.dataset.type);
+    });
+});
+
+loadSavedContent("snippets");

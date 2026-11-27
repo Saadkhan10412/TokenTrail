@@ -33,7 +33,7 @@ class Profile(Base):
     model_bookmarks = relationship("ModelBookmark", back_populates="user")
     article_views = relationship("ArticleView", back_populates="user")
     activities = relationship("UserActivity", back_populates="user")
-
+    tool_bookmarks = relationship("ToolBookmark", back_populates="user")
 
 class ArticleBookmark(Base):
     __tablename__ = "article_bookmarks"
@@ -78,3 +78,17 @@ class ModelBookmark(Base):
 
     user = relationship("Profile", back_populates="model_bookmarks")
     model = relationship("AIModel")
+
+class ToolBookmark(Base):
+    __tablename__ = "tool_bookmarks"
+    __table_args__ = (
+        UniqueConstraint("user_id", "tool_id", name="tool_bookmarks_user_tool_unique"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("profiles.id", ondelete="CASCADE"), nullable=False)
+    tool_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("ai_tools.id", ondelete="CASCADE"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    user = relationship("Profile", back_populates="tool_bookmarks")
+    tool = relationship("AITool")
