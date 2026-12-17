@@ -301,7 +301,7 @@ function renderModels() {
             ? options.map(option => `
                 <span>
                     ${escapeHTML(option.platform?.name || "Unknown platform")}
-                    Â· ${escapeHTML(formatLabel(option.access_type))}
+                    · ${escapeHTML(formatLabel(option.access_type))}
                 </span>
             `).join("")
             : "No available hosting options";
@@ -350,15 +350,15 @@ function renderModels() {
                 </p>
 
                 <div class="model-card-actions">
-                    ${website ? `<a href="${website}" target="_blank" rel="noopener noreferrer">Website â†—</a>` : ""}
-                    ${documentation ? `<a href="${documentation}" target="_blank" rel="noopener noreferrer">Docs â†—</a>` : ""}
+                    ${website ? `<a href="${website}" target="_blank" rel="noopener noreferrer">Website ↗</a>` : ""}
+                    ${documentation ? `<a href="${documentation}" target="_blank" rel="noopener noreferrer">Docs ↗</a>` : ""}
                     <button
                         type="button"
                         class="compare-toggle"
                         data-model="${escapeHTML(model.slug)}"
                         aria-pressed="${selected}"
                     >
-                        ${selected ? "Selected âœ“" : "Compare"}
+                        ${selected ? "Selected ✓" : "Compare"}
                     </button>
                 </div>
             </article>

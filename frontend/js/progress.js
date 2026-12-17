@@ -41,7 +41,7 @@ function safeExternalUrl(value) {
 
 function showMetricError(message) {
     ["streak-stat", "snippets-stat", "articles-stat", "active-days-stat", "activity-total"]
-        .forEach(id => { document.getElementById(id).textContent = "â€”"; });
+        .forEach(id => { document.getElementById(id).textContent = "—"; });
     document.getElementById("activity-message").textContent = message;
     document.getElementById("topic-list").innerHTML = `<p class="dashboard-message">${escapeHTML(message)}</p>`;
     document.getElementById("recent-list").innerHTML = `<p class="dashboard-message">${escapeHTML(message)}</p>`;
@@ -99,8 +99,8 @@ function renderProgress(data) {
             });
             const inner = `<span class="recent-symbol" aria-hidden="true">${item.content_type === "article" ? "AR" : "SN"}</span>
                 <span class="recent-copy"><span class="recent-title">${escapeHTML(item.title)}</span>
-                <span class="recent-category">${escapeHTML(item.category || item.content_type)} Â· ${escapeHTML(timestamp)}</span></span>
-                ${href ? '<span class="recent-arrow" aria-hidden="true">â†—</span>' : ""}`;
+                <span class="recent-category">${escapeHTML(item.category || item.content_type)} · ${escapeHTML(timestamp)}</span></span>
+                ${href ? '<span class="recent-arrow" aria-hidden="true">↗</span>' : ""}`;
             return href
                 ? `<a class="recent-item" href="${escapeHTML(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${inner}</a>`
                 : `<div class="recent-item">${inner}</div>`;
@@ -233,7 +233,7 @@ async function loadSavedContent(type) {
         savedList.innerHTML = items.map(item => `<article class="saved-item"
             data-id="${escapeHTML(item.id)}" data-url="${escapeHTML(item.url || "")}">
             <div><span class="saved-category">${escapeHTML(item.category || item.model_type || type)}</span>
-            <h3>${escapeHTML(item.title || item.name)}</h3></div><span aria-hidden="true">â†—</span>
+            <h3>${escapeHTML(item.title || item.name)}</h3></div><span aria-hidden="true">↗</span>
         </article>`).join("");
     } catch (error) {
         savedList.innerHTML = `<p class="loading-state">${escapeHTML(error.message)}</p>`;

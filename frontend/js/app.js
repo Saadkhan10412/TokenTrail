@@ -48,7 +48,7 @@ const icons = {
 };
 
 const themes = ["dark", "green", "purple", "cream", "blue", "red", "paper"];
-const symbols = ["âŒ˜", "â—‰", "âœ³", "â—Ž", "âŒ¬", "âœº", "â–¦", "âˆ´", "â†—", "âŸ³"];
+const symbols = ["⌘", "◉", "✳", "◎", "⌬", "✺", "▦", "∴", "↗", "⟳"];
 
 const headlineList = document.querySelector("#headline-list");
 const feedHeading = document.querySelector("#feed-heading");
@@ -160,7 +160,7 @@ async function renderFeed(name) {
                 </span>
                 <span class="card-bottomline">
                     <span class="card-meta"></span>
-                    <span class="card-open" aria-hidden="true">â†—</span>
+                    <span class="card-open" aria-hidden="true">↗</span>
                 </span>
             `;
 
