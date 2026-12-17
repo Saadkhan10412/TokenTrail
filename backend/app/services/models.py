@@ -34,7 +34,17 @@ def get_models(
     )
 
     if pricing_type:
-        query = query.where(AIModel.pricing_type == pricing_type)
+        if pricing_type == "free":
+            access_types = ["free", "freemium"]
+        else:
+            access_types = [pricing_type]
+
+        query = query.where(
+            AIModel.hosting_options.any(
+                (ModelHostingOption.access_type.in_(access_types))
+                & (ModelHostingOption.is_available.is_(True))
+            )
+        )
 
     if model_type:
         query = query.where(AIModel.model_type == model_type)

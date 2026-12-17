@@ -2,7 +2,6 @@
 from datetime import datetime
 
 from sqlalchemy import select, delete, text
-from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import SessionLocal
 from app.models.content import Article, Category, Source
@@ -117,7 +116,6 @@ def ingest_articles():
         print(f"\nNew articles prepared: {len(articles_to_insert)}")
         print("Replacing previous article feed...")
 
-        db.execute(text("DELETE FROM public.article_views"))
         db.execute(text("DELETE FROM public.article_tags"))
         db.execute(delete(Article))
 

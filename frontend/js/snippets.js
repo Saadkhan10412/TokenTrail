@@ -190,6 +190,13 @@ function openSnippet(index) {
 
     updateDialogSaveButton(index);
     dialog.showModal();
+
+    if (token) {
+        fetch(`${API_URL}/snippets/${encodeURIComponent(snippet.id)}/view`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` }
+        }).catch(error => console.error("Could not record snippet view:", error));
+    }
 }
 
 async function toggleSave(index) {

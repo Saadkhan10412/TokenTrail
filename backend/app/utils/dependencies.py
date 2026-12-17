@@ -22,6 +22,7 @@ def get_current_user(
     user = verify_access_token(credentials.credentials)
 
     return {
-        "id": UUID(user["id"]),
-        "email": user.get("email")
+    "id": UUID(user["id"]),
+    "email": user.get("email"),
+    "username": user.get("user_metadata", {}).get("username")
     }

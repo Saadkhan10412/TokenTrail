@@ -78,7 +78,8 @@ def get_current_user(
 
     return {
         "id": user["id"],
-        "email": user["email"]
+        "email": user["email"],
+        "username": user.get("user_metadata", {}).get("username")
     }
 
 

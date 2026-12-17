@@ -2,12 +2,16 @@
 from uuid import UUID
 from math import ceil
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session, selectinload
 
 from app.database import get_db
 from app.models.content import Article
+from app.models.activity import ArticleView
+from app.models.users import ArticleBookmark, Profile
+from app.utils.dependencies import get_current_user
+from app.services.profile import create_profile
 from app.schemas.article import ArticleResponse, ArticleListResponse
 
 
@@ -74,6 +78,30 @@ def get_articles(
     }
 
 
+@router.get("/bookmarks")
+def get_saved_articles(
+    user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    results = db.execute(
+        select(ArticleBookmark, Article)
+        .join(Article, ArticleBookmark.article_id == Article.id)
+        .options(selectinload(Article.category))
+        .where(ArticleBookmark.user_id == user["id"])
+        .order_by(ArticleBookmark.created_at.desc())
+    ).all()
+    return [
+        {
+            "id": article.id,
+            "title": article.title,
+            "category": article.category.name if article.category else None,
+            "url": article.original_url,
+            "saved_at": bookmark.created_at,
+        }
+        for bookmark, article in results
+    ]
+
+
 @router.get("/{article_id}", response_model=ArticleResponse)
 def get_article(
     article_id: UUID,
@@ -95,3 +123,34 @@ def get_article(
         )
 
     return article
+
+
+@router.post("/{article_id}/view", status_code=status.HTTP_201_CREATED)
+def record_article_view(
+    article_id: UUID,
+    user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if not db.get(Profile, user["id"]):
+        if not user.get("username"):
+            raise HTTPException(409, "A username is required before recording activity.")
+        create_profile(db, user["id"], user["username"])
+
+    article = db.scalar(
+        select(Article)
+        .options(selectinload(Article.category))
+        .where(Article.id == article_id)
+    )
+    if not article:
+        raise HTTPException(404, "Article not found")
+
+    db.add(ArticleView(
+        user_id=user["id"],
+        article_id=article.id,
+        content_ref=article.id,
+        content_title=article.title,
+        content_category=article.category.name if article.category else None,
+        content_url=article.original_url,
+    ))
+    db.commit()
+    return {"message": "Article view recorded"}

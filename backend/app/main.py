@@ -9,6 +9,7 @@ from app.routers.articles import router as articles_router
 from app.routers.categories import router as categories_router
 from app.routers.sources import router as sources_router
 from app.routers.models import router as models_router
+from app.routers.progress import router as progress_router
 
 app = FastAPI(
     title="TokenTrail API",
@@ -23,6 +24,7 @@ app.include_router(categories_router)
 app.include_router(sources_router)
 app.include_router(snippets_router)
 app.include_router(models_router)
+app.include_router(progress_router)
 
 origins = [
     "http://localhost:5500",

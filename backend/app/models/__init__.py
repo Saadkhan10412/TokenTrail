@@ -17,7 +17,8 @@ from app.models.users import (
 
 from app.models.activity import (
     ArticleView,
-    UserActivity
+    UserActivity,
+    SnippetView
 )
 
 from app.models.ingestion import (

@@ -39,70 +39,133 @@
             <span class="date-label" id="current-date"></span>
         </section>
 
-        <p class="preview-note">
-            <strong>PREVIEW</strong>
-            Learning activity isn't tracked yet. Everything on this page is sample
-            data, here to show how the dashboard will work.
-        </p>
-
         <section class="profile-section" id="profile">
-            <div class="profile-avatar">S</div>
+            <div class="profile-avatar" id="user-avatar">S</div>
+
             <div class="profile-info">
                 <p class="eyebrow">YOUR TOKENTRAIL PROFILE</p>
-                <h2 id="user-name">Saad Khan</h2>
-                <p>Curious mind. Constant learner.</p>
+                <h2 id="user-name">Loading profile...</h2>
+                <p id="user-bio">Loading your profile information...</p>
+                <span id="profile-username-label"></span>
             </div>
-            <div class="level-info">
-                <span>YOUR LEVEL</span>
-                <strong>AI Explorer</strong>
-                <div class="level-track">
-                    <div></div>
+
+            <div class="profile-actions">
+                <button type="button" class="edit-profile-button" id="edit-profile-button">
+                    Edit Profile
+                </button>
+            </div>
+
+        </section>
+
+        <section class="profile-editor" id="profile-editor" hidden>
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">PERSONALIZE YOUR ACCOUNT</p>
+                    <h2>Edit profile.</h2>
                 </div>
-                <small>650 / 1000 XP TO NEXT LEVEL</small>
+            </div>
+
+            <form id="profile-form">
+                <div class="profile-form-grid">
+                    <div class="profile-form-field">
+                        <label for="profile-username-input">Username</label>
+                        <input
+                            type="text"
+                            id="profile-username-input"
+                            name="username"
+                            minlength="3"
+                            maxlength="30"
+                            pattern="[a-zA-Z0-9_]+"
+                            required
+                        >
+                        <small>3–30 characters. Letters, numbers and underscores only.</small>
+                    </div>
+
+                    <div class="profile-form-field">
+                        <label for="profile-display-name">Display name</label>
+                        <input
+                            type="text"
+                            id="profile-display-name"
+                            name="display_name"
+                            maxlength="50"
+                            placeholder="Your name"
+                        >
+                    </div>
+
+                    <div class="profile-form-field profile-form-full">
+                        <label for="profile-bio">Bio</label>
+                        <textarea
+                            id="profile-bio"
+                            name="bio"
+                            maxlength="250"
+                            rows="3"
+                            placeholder="Tell us a little about yourself..."
+                        ></textarea>
+                    </div>
+
+                    <div class="profile-form-field profile-form-full">
+                        <label for="profile-avatar-url">Avatar image URL</label>
+                        <input
+                            type="url"
+                            id="profile-avatar-url"
+                            name="avatar_url"
+                            placeholder="https://example.com/avatar.jpg"
+                        >
+                    </div>
+                </div>
+
+                <div class="profile-form-actions">
+                    <button type="submit" id="save-profile-button">
+                        Save Changes
+                    </button>
+                    <button type="button" id="cancel-profile-button">
+                        Cancel
+                    </button>
+                </div>
+
+                <p id="profile-form-message" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <section class="saved-section" id="saved">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">YOUR COLLECTION</p>
+                    <h2>Saved content.</h2>
+                </div>
+            </div>
+
+            <div class="saved-tabs">
+                <button class="saved-tab active" data-type="snippets">Snippets</button>
+                <button class="saved-tab" data-type="articles">Articles</button>
+                <button class="saved-tab" data-type="models">AI Models</button>
+            </div>
+
+            <div class="saved-list" id="saved-list">
+                <p class="loading-state">Loading saved content...</p>
             </div>
         </section>
 
-
-<section class="saved-section" id="saved">
-    <div class="section-heading">
-        <div>
-            <p class="eyebrow">YOUR COLLECTION</p>
-            <h2>Saved content.</h2>
-        </div>
-    </div>
-
-    <div class="saved-tabs">
-        <button class="saved-tab active" data-type="snippets">Snippets</button>
-        <button class="saved-tab" data-type="articles">Articles</button>
-        <button class="saved-tab" data-type="models">AI Models</button>
-    </div>
-
-    <div class="saved-list" id="saved-list">
-        <p class="loading-state">Loading saved content...</p>
-    </div>
-</section>
-
-
         <section class="stats-grid">
             <article class="stat-card">
-                <span class="stat-label">TOTAL XP</span>
-                <strong>2,350</strong>
-                <span class="stat-note">Knowledge points earned</span>
-            </article>
-            <article class="stat-card">
                 <span class="stat-label">DAY STREAK</span>
-                <strong>07 <span class="stat-icon">↗</span></strong>
-                <span class="stat-note">Keep the momentum going</span>
+                <strong id="streak-stat">Loading...</strong>
+                <span class="stat-note">Consecutive UTC days with learning activity</span>
             </article>
             <article class="stat-card">
                 <span class="stat-label">SNIPPETS EXPLORED</span>
-                <strong>48</strong>
-                <span class="stat-note">Ideas discovered</span>
+                <strong id="snippets-stat">Loading...</strong>
+                <span class="stat-note">Distinct snippets opened</span>
             </article>
             <article class="stat-card">
-                <span class="stat-label">QUIZZES COMPLETED</span>
-                <strong>12</strong>
-                <span class="stat-note">Knowledge put to the test</span>
+                <span class="stat-label">ARTICLES EXPLORED</span>
+                <strong id="articles-stat">Loading...</strong>
+                <span class="stat-note">Distinct articles opened</span>
+            </article>
+            <article class="stat-card">
+                <span class="stat-label">ACTIVE DAYS</span>
+                <strong id="active-days-stat">Loading...</strong>
+                <span class="stat-note">Days with at least one learning action</span>
             </article>
         </section>
 
@@ -113,24 +176,18 @@
                         <p class="eyebrow">YOUR CONSISTENCY</p>
                         <h2>Learning activity.</h2>
                     </div>
-                    <span class="activity-total">THIS WEEK</span>
+                    <span class="activity-total">LAST 7 UTC DAYS</span>
                 </div>
 
                 <div class="activity-card">
                     <div class="activity-summary">
                         <div>
-                            <strong>18</strong>
-                            <span>learning sessions this week</span>
+                            <strong id="activity-total">Loading...</strong>
+                            <span>article and snippet opens</span>
                         </div>
                     </div>
                     <div class="activity-chart" id="activity-chart"></div>
-                    <div class="chart-legend">
-                        <span>LESS</span>
-                        <div class="legend-blocks">
-                            <i></i><i></i><i></i><i></i><i></i>
-                        </div>
-                        <span>MORE</span>
-                    </div>
+                    <p class="dashboard-message" id="activity-message" role="status"></p>
                 </div>
             </div>
 
@@ -138,10 +195,10 @@
                 <div class="section-heading">
                     <div>
                         <p class="eyebrow">WHAT YOU'RE LEARNING</p>
-                        <h2>Topic progress.</h2>
+                        <h2>Topics explored.</h2>
                     </div>
                 </div>
-                <div class="topics-card" id="topic-list"></div>
+                <div class="topics-card" id="topic-list"><p class="dashboard-message">Loading topics...</p></div>
             </div>
         </section>
 
@@ -154,20 +211,10 @@
                     </div>
                     <a href="snippets.html" class="section-link">Explore more ↗</a>
                 </div>
-                <div class="recent-list" id="recent-list"></div>
+                <div class="recent-list" id="recent-list"><p class="dashboard-message">Loading recent discoveries...</p></div>
             </div>
 
-            <div class="achievements-section">
-                <div class="section-heading">
-                    <div>
-                        <p class="eyebrow">EXAMPLE ACHIEVEMENTS</p>
-                        <h2>Achievements.</h2>
-                    </div>
-                </div>
-                <div class="achievement-grid" id="achievement-grid"></div>
-            </div>
         </section>
-
     </main>
 
     <footer class="app-footer">

@@ -171,7 +171,7 @@ async function renderFeed(name) {
             card.querySelector(".card-meta").textContent =
                 article.source?.name || `TOKENTRAIL / ${feed.label}`;
 
-            card.addEventListener("click", () => openStory(story, theme, symbol));
+            card.addEventListener("click", () => openStory(story, theme, symbol, article.id));
             headlineList.appendChild(card);
         });
 
@@ -189,7 +189,7 @@ async function renderFeed(name) {
     }
 }
 
-function openStory(story, theme, symbol) {
+function openStory(story, theme, symbol, articleId) {
     const [category, title, summary, why, overview, keyPoints, originalUrl] = story;
 
     previousFocus = document.activeElement;
@@ -244,6 +244,14 @@ function openStory(story, theme, symbol) {
     overlay.classList.add("open");
     overlay.setAttribute("aria-hidden", "false");
     document.body.classList.add("story-open");
+
+    const token = localStorage.getItem("tokentrail_access_token");
+    if (token && articleId) {
+        fetch(`${API_URL}/articles/${encodeURIComponent(articleId)}/view`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` }
+        }).catch(error => console.error("Could not record article view:", error));
+    }
 
     requestAnimationFrame(() => closeButton.focus());
 }
