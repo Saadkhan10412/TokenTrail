@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,7 +9,7 @@
     <link rel="stylesheet" href="../css/know-ai.css">
     <script src="../js/nav.js" defer></script>
 </head>
-<body>
+<body class="know-shell">
     <header class="app-header">
         <nav class="navbar" aria-label="Main">
             <a href="dashboard.html" class="logo">TokenTrail<span>.</span></a>
@@ -20,7 +19,6 @@
                 <a href="snippets.html">Snippets</a>
                 <a href="explore.html">Explore AI</a>
                 <a href="know-ai.html" aria-current="page">Know AI</a>
-                <a href="progress.html">My Progress</a>
             </div>
 
             <a href="progress.html" class="profile-link">My Profile ↗</a>
@@ -30,19 +28,16 @@
     </header>
 
     <main class="coming-soon">
-        <section class="coming-content">
-
+        <section class="coming-content" data-reveal>
             <h1>Understand AI.<br><span>Not just use it.</span></h1>
 
             <p class="coming-description">
-                Structured lessons, exercises and quizzes are still being built.
-                When this space opens, it will take you from the first principles
-                of machine learning to the architecture behind modern AI.
+                Structured lessons and quizzes are in progress—from machine learning fundamentals to modern AI.
             </p>
 
             <div class="coming-status">
                 <span class="status-dot"></span>
-                SOMETHING IS LEARNING...
+                COMING SOON...
             </div>
 
             <div class="coming-actions">
@@ -51,7 +46,7 @@
             </div>
         </section>
 
-        <section class="learning-visual" aria-label="Illustration of AI learning topics">
+        <section class="learning-visual" aria-label="Illustration of AI learning topics" data-reveal style="--reveal-delay: 80ms;">
             <div class="visual-top">
                 <span>THE KNOWLEDGE MAP</span>
                 <span>001 — 005</span>
@@ -101,7 +96,6 @@
                 <span>COMING SOON ↗</span>
             </div>
         </section>
-
     </main>
 
     <footer class="app-footer">
@@ -109,5 +103,22 @@
         <p>Follow the AI frontier. Build knowledge that lasts.</p>
         <span>© 2026 TOKENTRAIL</span>
     </footer>
+
+    <script defer>
+        window.addEventListener("DOMContentLoaded", () => {
+            if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+                document.documentElement.classList.add("reveal-ready");
+                const observer = new IntersectionObserver(entries => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add("is-visible");
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.08 });
+                document.querySelectorAll("[data-reveal]").forEach(el => observer.observe(el));
+            }
+        });
+    </script>
 </body>
 </html>

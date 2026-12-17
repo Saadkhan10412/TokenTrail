@@ -1,57 +1,59 @@
+/* Know AI — Warm Beige Canvas + Dark Orbital Knowledge Map */
+
+.know-shell {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+}
+
 .coming-soon {
+    flex: 1;
+    width: 100%;
     max-width: var(--content-width);
-    min-height: calc(100svh - 72px);
     margin: 0 auto;
-    padding: 4rem var(--page-gutter) 2.5rem;
+    padding: clamp(2rem, 4vw, 3.5rem) var(--page-gutter);
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1.05fr;
     align-items: center;
-    gap: 3.5rem;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
 }
 
 .coming-content h1 {
-    margin: 1.4rem 0 1.5rem;
-    font: 400 clamp(2.7rem, 5.4vw, 4.5rem)/1.04 var(--display);
-    letter-spacing: -0.065em;
+    margin: 0 0 1.25rem;
+    font: 600 clamp(2.7rem, 5.2vw, 4.6rem)/0.98 var(--display);
+    font-variation-settings: "opsz" 144;
+    letter-spacing: -0.035em;
 }
 
 .coming-content h1 span {
     color: var(--red);
-}
-
-.coming-content .eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin: 0;
-}
-
-.coming-content .eyebrow span {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--red);
+    font-style: italic;
 }
 
 .coming-description {
-    max-width: 470px;
+    max-width: 46ch;
     margin: 0;
     color: var(--muted);
-    font-size: 0.94rem;
-    line-height: 1.9;
+    font-size: 1.02rem;
+    line-height: 1.65;
 }
 
 .coming-status {
     width: fit-content;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    margin-top: 2rem;
-    padding: 0.7rem 0.85rem;
+    margin-top: 1.75rem;
+    padding: 0.65rem 0.95rem;
     border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--paper-elevated);
     color: var(--muted);
-    font: 400 0.6rem var(--mono);
-    letter-spacing: 0.06em;
+    font: 500 0.66rem var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: var(--shadow-sm);
 }
 
 .status-dot {
@@ -59,50 +61,85 @@
     height: 7px;
     border-radius: 50%;
     background: var(--red);
-    animation: pulse 1.8s infinite;
+    box-shadow: 0 0 8px var(--red);
+    animation: pulse 2s ease-in-out infinite;
 }
 
 .coming-actions {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 1.25rem;
-    margin-top: 1.9rem;
+    gap: 1rem 1.5rem;
+    margin-top: 1.75rem;
 }
 
 .primary-link {
-    padding: 0.85rem 1.1rem;
-    background: var(--red);
-    color: var(--white);
-    font: 600 0.68rem var(--mono);
-    letter-spacing: 0.05em;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.85rem 1.3rem;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-sm);
+    background: var(--ink);
+    color: var(--paper);
+    font: 600 0.72rem var(--mono);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    transition: background var(--transition);
+    transition:
+        background var(--transition),
+        border-color var(--transition),
+        color var(--transition),
+        transform var(--transition);
 }
 
 .primary-link:hover {
-    background: var(--ink);
+    transform: translate3d(0, -2px, 0);
+    border-color: var(--red);
+    background: var(--red);
+    color: #FFFFFF;
 }
 
 .secondary-link {
+    position: relative;
+    padding: 0.45rem 0;
     color: var(--muted);
-    font: 600 0.68rem var(--mono);
-    letter-spacing: 0.05em;
+    font: 500 0.72rem var(--mono);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
+    transition: color var(--transition);
+}
+
+.secondary-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.15rem;
+    height: 1.5px;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--transition);
 }
 
 .secondary-link:hover {
-    color: var(--red);
+    color: var(--ink);
 }
 
-/* Learning map */
+.secondary-link:hover::after {
+    transform: scaleX(1);
+}
+
+/* Dark Orbital Learning Map on Beige Canvas */
 
 .learning-visual {
     position: relative;
-    min-height: 480px;
+    min-height: 460px;
     overflow: hidden;
-    background: var(--ink);
-    color: var(--white);
+    border: 1px solid rgba(20, 20, 19, 0.25);
+    border-radius: var(--radius-lg);
+    background: radial-gradient(circle at 50% 50%, rgba(230, 57, 54, 0.16) 0%, #17171B 48%, #101013 100%);
+    color: #F4F1EA;
+    box-shadow: var(--shadow-lg);
 }
 
 .visual-top,
@@ -114,41 +151,47 @@
     display: flex;
     justify-content: space-between;
     gap: 1rem;
-    color: #B7B2AA;
-    font: 400 0.6rem var(--mono);
-    letter-spacing: 0.06em;
+    color: var(--muted-light);
+    font: 500 0.62rem var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
 
-.visual-top {
-    top: 1.4rem;
-}
-
-.visual-bottom {
-    bottom: 1.4rem;
-}
+.visual-top { top: 1.3rem; }
+.visual-bottom { bottom: 1.3rem; }
 
 .orbit {
     position: absolute;
     top: 50%;
     left: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px dashed rgba(244, 241, 234, 0.15);
     border-radius: 50%;
     transform: translate(-50%, -50%);
+    pointer-events: none;
 }
 
 .orbit-one {
-    width: 220px;
-    height: 220px;
+    width: 210px;
+    height: 210px;
+    animation: spinOrbit 46s linear infinite;
 }
 
 .orbit-two {
-    width: 330px;
-    height: 330px;
+    width: 325px;
+    height: 325px;
+    animation: spinOrbit 68s linear infinite reverse;
 }
 
 .orbit-three {
     width: 440px;
     height: 440px;
+    border-style: solid;
+    border-color: rgba(244, 241, 234, 0.08);
+}
+
+@keyframes spinOrbit {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
 }
 
 .core {
@@ -156,183 +199,123 @@
     top: 50%;
     left: 50%;
     z-index: 2;
-    width: 122px;
-    height: 122px;
+    width: 118px;
+    height: 118px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.3rem;
+    gap: 0.25rem;
     border-radius: 50%;
     background: var(--red);
+    color: #FFFFFF;
     transform: translate(-50%, -50%);
     text-align: center;
+    box-shadow: 0 0 38px rgba(230, 57, 54, 0.42);
 }
 
 .core span {
-    font: 400 2.4rem var(--display);
+    font: 600 2.15rem/1 var(--display);
+    font-style: italic;
 }
 
 .core small {
-    font: 400 0.42rem var(--mono);
-    line-height: 1.5;
-    letter-spacing: 0.04em;
+    font: 500 0.44rem/1.4 var(--mono);
+    letter-spacing: 0.06em;
 }
 
 .topic {
     position: absolute;
     z-index: 2;
-    padding: 0.65rem 0.75rem;
-    border: 1px solid #484848;
-    background: #191919;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid rgba(244, 241, 234, 0.16);
+    border-radius: var(--radius-sm);
+    background: #1B1B21;
+    box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.5);
+    transition: border-color var(--transition), transform var(--transition);
+}
+
+.topic:hover {
+    border-color: rgba(230, 57, 54, 0.6);
+    transform: translate3d(0, -2px, 0);
 }
 
 .topic strong {
     display: block;
-    margin-top: 0.3rem;
-    font-size: 0.72rem;
+    margin-top: 0.2rem;
+    font-size: 0.78rem;
+    font-weight: 600;
 }
 
 .topic-number {
-    color: var(--red);
-    font: 400 0.55rem var(--mono);
+    color: #FF524F;
+    font: 500 0.58rem var(--mono);
 }
 
 .topic small {
     display: block;
-    margin-top: 0.3rem;
-    color: #A9A49D;
-    font: 400 0.42rem var(--mono);
-    letter-spacing: 0.04em;
+    margin-top: 0.2rem;
+    color: var(--muted-light);
+    font: 400 0.48rem var(--mono);
+    letter-spacing: 0.05em;
 }
 
-.topic-one {
-    top: 18%;
-    left: 8%;
-}
+.topic-one { top: 16%; left: 7%; }
+.topic-two { top: 21%; right: 7%; }
+.topic-three { right: 8%; bottom: 19%; }
+.topic-four { bottom: 19%; left: 7%; }
+.topic-five { top: 50%; right: 3%; transform: translateY(-50%); }
 
-.topic-two {
-    top: 24%;
-    right: 7%;
-}
-
-.topic-three {
-    right: 8%;
-    bottom: 21%;
-}
-
-.topic-four {
-    bottom: 21%;
-    left: 7%;
-}
-
-.topic-five {
-    top: 50%;
-    right: 2%;
-    transform: translateY(-50%);
+.topic-five:hover {
+    transform: translate3d(0, calc(-50% - 2px), 0);
 }
 
 @keyframes pulse {
-    50% {
-        opacity: 0.35;
+    50% { opacity: 0.3; }
+}
+
+.know-shell .app-footer {
+    margin-top: 0;
+    padding-block: 1.05rem;
+}
+
+@media (min-width: 961px) {
+    .know-shell {
+        height: 100svh;
+        overflow: hidden;
     }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
     .coming-soon {
-        padding-top: 3rem;
-        gap: 2rem;
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
     }
 
     .learning-visual {
         min-height: 420px;
     }
-
-    .topic {
-        padding: 0.55rem;
-    }
-
-    .topic strong {
-        font-size: 0.6rem;
-    }
 }
 
-@media (max-width: 650px) {
-    .coming-soon {
-        grid-template-columns: 1fr;
-        gap: 2.2rem;
-        padding-top: 2.5rem;
-    }
-
-    .coming-content h1 {
-        font-size: 2.7rem;
-    }
-
-    .coming-description {
-        font-size: 0.85rem;
-    }
-
+@media (max-width: 600px) {
     .learning-visual {
-        min-height: 380px;
+        min-height: 370px;
     }
 
-    .orbit-one {
-        width: 150px;
-        height: 150px;
-    }
+    .orbit-one { width: 150px; height: 150px; }
+    .orbit-two { width: 230px; height: 230px; }
+    .orbit-three { width: 310px; height: 310px; }
 
-    .orbit-two {
-        width: 240px;
-        height: 240px;
-    }
+    .core { width: 92px; height: 92px; }
+    .core span { font-size: 1.75rem; }
 
-    .orbit-three {
-        width: 320px;
-        height: 320px;
-    }
+    .topic { padding: 0.5rem 0.6rem; }
+    .topic strong { font-size: 0.65rem; }
+    .topic small { font-size: 0.44rem; }
 
-    .core {
-        width: 92px;
-        height: 92px;
-    }
-
-    .core span {
-        font-size: 1.9rem;
-    }
-
-    .topic-one {
-        top: 17%;
-        left: 4%;
-    }
-
-    .topic-two {
-        top: 24%;
-        right: 4%;
-    }
-
-    .topic-three {
-        right: 4%;
-        bottom: 19%;
-    }
-
-    .topic-four {
-        bottom: 19%;
-        left: 4%;
-    }
-
-    .topic-five {
-        right: 1%;
-    }
-
-    .topic {
-        padding: 0.45rem;
-    }
-
-    .topic strong {
-        font-size: 0.54rem;
-    }
-
-    .topic small {
-        font-size: 0.38rem;
-    }
+    .topic-one { top: 16%; left: 4%; }
+    .topic-two { top: 22%; right: 4%; }
+    .topic-three { right: 4%; bottom: 18%; }
+    .topic-four { bottom: 18%; left: 4%; }
+    .topic-five { right: 2%; }
 }

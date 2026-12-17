@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,7 +20,6 @@
                 <a href="snippets.html">Snippets</a>
                 <a href="explore.html" aria-current="page">Explore AI</a>
                 <a href="know-ai.html">Know AI</a>
-                <a href="progress.html">My Progress</a>
             </div>
 
             <a href="progress.html" class="profile-link">My Profile ↗</a>
@@ -31,13 +29,13 @@
     </header>
 
     <main class="explore-page">
-        <section class="explore-hero">
+        <section class="explore-hero" data-reveal>
             <h1>Find your next<br><span>AI model.</span></h1>
-            <p class="hero-description">Search, compare and explore AI models across free, paid and locally hosted options.</p>
+            <p class="hero-description">Search and compare free, paid, and locally hosted AI models.</p>
         </section>
 
         <section class="model-explorer">
-            <div class="explorer-top">
+            <div class="explorer-top" data-reveal style="--reveal-delay: 50ms;">
                 <div>
                     <p class="eyebrow">CHOOSE YOUR ACCESS</p>
                     <h2>What works for you?</h2>
@@ -45,7 +43,7 @@
                 <span class="model-count" id="model-count">00 MODELS</span>
             </div>
 
-            <div class="mode-switch" role="group" aria-label="Model access type">
+            <div class="mode-switch" role="group" aria-label="Model access type" data-reveal style="--reveal-delay: 100ms;">
                 <button type="button" class="mode-button" data-mode="free" aria-pressed="true">
                     <span>01</span> Free
                     <small>Zero-cost access</small>
@@ -98,7 +96,7 @@
                 <div class="model-grid" id="model-grid"></div>
 
                 <p class="empty-state" id="empty-state" hidden>
-                    No models are available in this category yet. Try another access mode or filter.
+                    No models match these filters. Try another access mode or category.
                 </p>
             </section>
         </section>
@@ -122,5 +120,27 @@
         <p>Follow the AI frontier. Build knowledge that lasts.</p>
         <span>© 2026 TOKENTRAIL</span>
     </footer>
+
+    <script defer>
+        window.addEventListener("DOMContentLoaded", () => {
+            const appHeader = document.querySelector(".app-header");
+            const syncHeader = () => appHeader && appHeader.classList.toggle("is-scrolled", window.scrollY > 8);
+            syncHeader();
+            window.addEventListener("scroll", syncHeader, { passive: true });
+
+            if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+                document.documentElement.classList.add("reveal-ready");
+                const observer = new IntersectionObserver(entries => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add("is-visible");
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.08 });
+                document.querySelectorAll("[data-reveal]").forEach(el => observer.observe(el));
+            }
+        });
+    </script>
 </body>
 </html>

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,7 +10,7 @@
     <script src="../js/nav.js" defer></script>
     <script src="../js/snippets.js" defer></script>
 </head>
-<body>
+<body class="snippets-shell">
     <header class="app-header">
         <nav class="navbar" aria-label="Main">
             <a href="dashboard.html" class="logo">TokenTrail<span>.</span></a>
@@ -21,7 +20,6 @@
                 <a href="snippets.html" aria-current="page">Snippets</a>
                 <a href="explore.html">Explore AI</a>
                 <a href="know-ai.html">Know AI</a>
-                <a href="progress.html">My Progress</a>
             </div>
 
             <a href="progress.html" class="profile-link">My Profile ↗</a>
@@ -32,6 +30,16 @@
 
     <main class="snippets-page">
         <section class="snippets-heading">
+            <div>
+                <h1>AI, <span>in seconds.</span></h1>
+                <p class="heading-description">Scroll through visual breakdowns of core AI concepts.</p>
+            </div>
+            <div class="feed-count" aria-live="polite">
+                <span id="current-count">01</span>
+                <span class="count-divider">/</span>
+                <span id="total-count">00</span>
+                <small>SNIPPETS</small>
+            </div>
         </section>
 
         <section class="reel-layout">
@@ -52,7 +60,6 @@
                 <span class="control-hint">↑ / ↓ TO NAVIGATE</span>
             </aside>
         </section>
-
     </main>
 
     <dialog class="snippet-dialog" id="snippet-dialog" aria-labelledby="dialog-title">

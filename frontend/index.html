@@ -6,27 +6,70 @@
     <title>TokenTrail — The AI Scene, Decoded</title>
 
     <link rel="stylesheet" href="css/styles.css">
-
 </head>
 <body>
-    <header class="navbar">
-        <a href="index.html" class="logo">TokenTrail<span>.</span></a>
-        <a href="pages/login.html" class="login">Login / Sign up ↗</a>
+    <header class="navbar" id="site-navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="logo">TokenTrail<span>.</span></a>
+            <a href="pages/login.html" class="login">Login / Sign up ↗</a>
+        </div>
     </header>
 
     <main>
         <section class="hero">
-            <p class="eyebrow">THE AI SCENE, DECODED. </p>
-            <h1>AI is moving.<br><span>Keep up.</span></h1>
-            <p class="hero-description">
-                Developments worth knowing, explained in plain language.
-                Follow the frontier without drowning in it.
-            </p>
-            <a href="pages/dashboard.html" class="primary-button">
-                Read the headlines <span>→</span>
-            </a>
+            <div class="hero-copy">
+                <p class="eyebrow">THE AI SCENE, DECODED</p>
+                <h1>
+                    <span class="hero-line"><span class="hero-line-inner">AI is moving.</span></span>
+                    <span class="hero-line"><span class="hero-line-inner"><span>Keep up.</span></span></span>
+                </h1>
+                <p class="hero-description">
+                    Important AI developments, explained in plain language—without drowning in the feed.
+                </p>
+                <div class="hero-actions">
+                    <a href="pages/dashboard.html" class="primary-button">
+                        Read the headlines <span>→</span>
+                    </a>
+                    <a href="#features" class="secondary-button">
+                        What's inside <span>↓</span>
+                    </a>
+                </div>
+                <p class="hero-note">Less noise · More understanding</p>
+            </div>
 
-            <p class="hero-note">Less noise. More understanding</p>
+            <aside class="hero-specimen" aria-label="TokenTrail platform overview">
+                <div class="specimen-top">
+                    <span class="specimen-dot">INDEX / 01—04</span>
+                    <span>TOKENTRAIL EDITION</span>
+                </div>
+                <h2 class="specimen-title">Four ways into <em>AI</em>, structured for clarity.</h2>
+                <ul class="specimen-list">
+                    <li class="specimen-row">
+                        <span class="specimen-num">01</span>
+                        <span class="specimen-name">Headlines</span>
+                        <span class="specimen-tag">05 Feeds</span>
+                    </li>
+                    <li class="specimen-row">
+                        <span class="specimen-num">02</span>
+                        <span class="specimen-name">Snippets</span>
+                        <span class="specimen-tag">Visual Reels</span>
+                    </li>
+                    <li class="specimen-row">
+                        <span class="specimen-num">03</span>
+                        <span class="specimen-name">Explore AI</span>
+                        <span class="specimen-tag">Free · Paid · Local</span>
+                    </li>
+                    <li class="specimen-row">
+                        <span class="specimen-num">04</span>
+                        <span class="specimen-name">Know AI</span>
+                        <span class="specimen-tag">Learning Map</span>
+                    </li>
+                </ul>
+                <div class="specimen-foot">
+                    <span>EDITORIAL DISCOVERY</span>
+                    <span>NO FILLER</span>
+                </div>
+            </aside>
         </section>
 
         <section class="features" id="features">
@@ -43,88 +86,157 @@
 
             <div class="feature-grid">
                 <article class="feature-card">
-                    <span class="feature-number">01 / THE LATEST</span>
-                    <h3>Headlines</h3>
-                    <p class="feature-description">
-                        AI developments grouped into five editorial feeds, so you
-                        can follow the area you care about instead of everything at once.
-                    </p>
+                    <div>
+                        <span class="feature-number">01 / THE LATEST</span>
+                        <h3>Headlines</h3>
+                        <p class="feature-description">
+                            Five focused editorial feeds so you follow only the AI areas that matter.
+                        </p>
+                    </div>
                     <a href="pages/dashboard.html" class="explore-button">
                         Open headlines ↗
                     </a>
                 </article>
 
                 <article class="feature-card">
-                    <span class="feature-number">02 / GET BETTER</span>
-                    <h3>Snippets</h3>
-                    <p class="feature-description">
-                        Short, visual explanations of the ideas behind modern AI,
-                        from embeddings and attention to retrieval and distillation.
-                    </p>
+                    <div>
+                        <span class="feature-number">02 / GET BETTER</span>
+                        <h3>Snippets</h3>
+                        <p class="feature-description">
+                            Visual, bite-sized breakdowns of embeddings, attention, retrieval, and distillation.
+                        </p>
+                    </div>
                     <a href="pages/snippets.html" class="explore-button">
                         Browse snippets ↗
                     </a>
                 </article>
 
                 <article class="feature-card">
-                    <span class="feature-number">03 / YOUR NEXT DISCOVERY</span>
-                    <h3>Explore AI</h3>
-                    <p class="feature-description">
-                        Search, filter and compare models across free, paid and local
-                        access, with the trade-offs written down rather than implied.
-                    </p>
+                    <div>
+                        <span class="feature-number">03 / YOUR NEXT DISCOVERY</span>
+                        <h3>Explore AI</h3>
+                        <p class="feature-description">
+                            Search and compare free, paid, and local models with clear trade-offs.
+                        </p>
+                    </div>
                     <a href="pages/explore.html" class="explore-button">
                         Explore models ↗
                     </a>
                 </article>
 
                 <article class="feature-card">
-                    <span class="feature-number">04 / QUICK LEARNING</span>
-                    <h3>Know AI</h3>
-                    <p class="feature-description">
-                        The structured learning path is still being built. For now,
-                        see the ground it will cover, from machine learning to LLMs.
-                    </p>
+                    <div>
+                        <span class="feature-number">04 / QUICK LEARNING</span>
+                        <h3>Know AI</h3>
+                        <p class="feature-description">
+                            Structured learning paths in progress—preview the roadmap from ML to LLMs.
+                        </p>
+                    </div>
                     <a href="pages/know-ai.html" class="explore-button">
                         See the learning map ↗
                     </a>
                 </article>
-
             </div>
         </section>
 
         <section class="closing">
-            <p class="eyebrow">THE FUTURE WON'T WAIT</p>
-            <h2>Don't just scroll past AI.<br><span>Understand it.</span></h2>
-            <a href="pages/dashboard.html" class="primary-button">
-                Start exploring <span>→</span>
-            </a>
+            <div class="closing-inner">
+                <p class="eyebrow">THE FUTURE WON'T WAIT</p>
+                <h2>Don't just scroll past AI.<br><span>Understand it.</span></h2>
+                <a href="pages/dashboard.html" class="primary-button">
+                    Start exploring <span>→</span>
+                </a>
+            </div>
         </section>
     </main>
-<footer class="footer">
-    <div class="footer-brand">
-        <a href="index.html" class="logo">TokenTrail<span>.</span></a>
-        <p>Follow the AI frontier. Build knowledge that lasts.</p>
-    </div>
 
-    <div class="footer-about">
-        <p>Built by <strong>Saad Khan</strong></p>
-        <p>B.Tech CSE (AI & ML) Student</p>
-        <p>Galgotias University, Greater Noida</p>
-    </div>
+    <footer class="footer">
+        <div class="footer-brand">
+            <a href="index.html" class="logo">TokenTrail<span>.</span></a>
+            <p>Follow the AI frontier. Build knowledge that lasts.</p>
+        </div>
 
-    <div class="footer-links">
-        <a href="https://github.com/Saadkhan10412" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <div class="footer-about">
+            <p>Built by <strong>Saad Khan</strong></p>
+            <p>B.Tech CSE (AI &amp; ML) Student</p>
+            <p>Galgotias University, Greater Noida</p>
+        </div>
 
-        <a href="https://www.linkedin.com/in/saadkhantech" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <div class="footer-links">
+            <a href="https://github.com/Saadkhan10412" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a href="https://www.linkedin.com/in/saadkhantech" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            <a href="mailto:saadkhan10412@gmail.com">Email ↗</a>
+        </div>
 
-        <a href="mailto:saadkhan10412@gmail.com">Email ↗</a>
-    </div>
+        <div class="footer-bottom">
+            <p>© 2026 TokenTrail. All rights reserved.</p>
+            <p>Made with curiosity by Saad Khan.</p>
+        </div>
+    </footer>
 
-    <div class="footer-bottom">
-        <p>© 2026 TokenTrail. All rights reserved.</p>
-        <p>Made with curiosity by Saad Khan.</p>
-    </div>
-</footer>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+    <script defer>
+        window.addEventListener("DOMContentLoaded", () => {
+            const navbar = document.getElementById("site-navbar");
+            const syncNavbar = () => {
+                if (navbar) navbar.classList.toggle("is-scrolled", window.scrollY > 12);
+            };
+            syncNavbar();
+            window.addEventListener("scroll", syncNavbar, { passive: true });
+
+            const anchor = document.querySelector('.secondary-button[href="#features"]');
+            if (anchor) {
+                anchor.addEventListener("click", e => {
+                    e.preventDefault();
+                    document.getElementById("features")?.scrollIntoView({ behavior: "smooth" });
+                });
+            }
+
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.gsap) return;
+
+            if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+            gsap.from(".hero-copy > .eyebrow, .hero-line-inner, .hero-description, .hero-actions, .hero-note", {
+                y: 20,
+                opacity: 0,
+                duration: 0.55,
+                stagger: 0.06,
+                ease: "power3.out",
+                clearProps: "transform,opacity"
+            });
+
+            gsap.from(".hero-specimen", {
+                y: 20,
+                opacity: 0,
+                duration: 0.6,
+                delay: 0.14,
+                ease: "power3.out",
+                clearProps: "transform,opacity"
+            });
+
+            if (window.ScrollTrigger) {
+                gsap.from(".feature-card", {
+                    y: 22,
+                    opacity: 0,
+                    duration: 0.55,
+                    stagger: 0.07,
+                    ease: "power3.out",
+                    clearProps: "transform,opacity",
+                    scrollTrigger: { trigger: ".feature-grid", start: "top 86%", once: true }
+                });
+
+                gsap.from(".closing-inner > *", {
+                    y: 20,
+                    opacity: 0,
+                    duration: 0.55,
+                    stagger: 0.07,
+                    ease: "power3.out",
+                    clearProps: "transform,opacity",
+                    scrollTrigger: { trigger: ".closing", start: "top 86%", once: true }
+                });
+            }
+        });
+    </script>
 </body>
 </html>

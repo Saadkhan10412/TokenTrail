@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,7 +20,6 @@
                 <a href="snippets.html">Snippets</a>
                 <a href="explore.html">Explore AI</a>
                 <a href="know-ai.html">Know AI</a>
-                <a href="progress.html" aria-current="page">My Progress</a>
             </div>
 
             <a href="#profile" class="profile-link">My Profile ↗</a>
@@ -31,15 +29,15 @@
     </header>
 
     <main class="progress-page">
-        <section class="page-heading">
+        <section class="page-heading" data-reveal>
             <div>
                 <h1>Progress, <span>not perfection.</span></h1>
-                <p>Every discovery adds up. Here's how far you've come.</p>
+                <p>Every discovery adds up. Track what you've explored.</p>
             </div>
             <span class="date-label" id="current-date"></span>
         </section>
 
-        <section class="profile-section" id="profile">
+        <section class="profile-section" id="profile" data-reveal style="--reveal-delay: 50ms;">
             <div class="profile-avatar" id="user-avatar">S</div>
 
             <div class="profile-info">
@@ -54,7 +52,6 @@
                     Edit Profile
                 </button>
             </div>
-
         </section>
 
         <section class="profile-editor" id="profile-editor" hidden>
@@ -127,7 +124,7 @@
             </form>
         </section>
 
-        <section class="saved-section" id="saved">
+        <section class="saved-section" id="saved" data-reveal style="--reveal-delay: 100ms;">
             <div class="section-heading">
                 <div>
                     <p class="eyebrow">YOUR COLLECTION</p>
@@ -146,7 +143,7 @@
             </div>
         </section>
 
-        <section class="stats-grid">
+        <section class="stats-grid" data-reveal style="--reveal-delay: 150ms;">
             <article class="stat-card">
                 <span class="stat-label">DAY STREAK</span>
                 <strong id="streak-stat">Loading...</strong>
@@ -169,7 +166,7 @@
             </article>
         </section>
 
-        <section class="progress-content">
+        <section class="progress-content" data-reveal style="--reveal-delay: 180ms;">
             <div class="activity-section">
                 <div class="section-heading">
                     <div>
@@ -202,7 +199,7 @@
             </div>
         </section>
 
-        <section class="lower-grid">
+        <section class="lower-grid" data-reveal style="--reveal-delay: 210ms;">
             <div class="recent-section">
                 <div class="section-heading">
                     <div>
@@ -213,7 +210,6 @@
                 </div>
                 <div class="recent-list" id="recent-list"><p class="dashboard-message">Loading recent discoveries...</p></div>
             </div>
-
         </section>
     </main>
 
@@ -222,5 +218,27 @@
         <p>Follow the AI frontier. Build knowledge that lasts.</p>
         <span>© 2026 TOKENTRAIL</span>
     </footer>
+
+    <script defer>
+        window.addEventListener("DOMContentLoaded", () => {
+            const appHeader = document.querySelector(".app-header");
+            const syncHeader = () => appHeader && appHeader.classList.toggle("is-scrolled", window.scrollY > 8);
+            syncHeader();
+            window.addEventListener("scroll", syncHeader, { passive: true });
+
+            if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+                document.documentElement.classList.add("reveal-ready");
+                const observer = new IntersectionObserver(entries => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add("is-visible");
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.08 });
+                document.querySelectorAll("[data-reveal]").forEach(el => observer.observe(el));
+            }
+        });
+    </script>
 </body>
 </html>
