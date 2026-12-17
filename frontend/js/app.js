@@ -1,5 +1,5 @@
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://tokentrail-48fp.onrender.com";
 
 const feeds = {
     repos: {
@@ -48,7 +48,7 @@ const icons = {
 };
 
 const themes = ["dark", "green", "purple", "cream", "blue", "red", "paper"];
-const symbols = ["⌘", "◉", "✳", "◎", "⌬", "✺", "▦", "∴", "↗", "⟳"];
+const symbols = ["âŒ˜", "â—‰", "âœ³", "â—Ž", "âŒ¬", "âœº", "â–¦", "âˆ´", "â†—", "âŸ³"];
 
 const headlineList = document.querySelector("#headline-list");
 const feedHeading = document.querySelector("#feed-heading");
@@ -160,7 +160,7 @@ async function renderFeed(name) {
                 </span>
                 <span class="card-bottomline">
                     <span class="card-meta"></span>
-                    <span class="card-open" aria-hidden="true">↗</span>
+                    <span class="card-open" aria-hidden="true">â†—</span>
                 </span>
             `;
 

@@ -1,5 +1,5 @@
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://tokentrail-48fp.onrender.com";
 const ACCESS_KEY = "tokentrail_access_token";
 const MAX_COMPARE = 3;
 
@@ -301,7 +301,7 @@ function renderModels() {
             ? options.map(option => `
                 <span>
                     ${escapeHTML(option.platform?.name || "Unknown platform")}
-                    · ${escapeHTML(formatLabel(option.access_type))}
+                    Â· ${escapeHTML(formatLabel(option.access_type))}
                 </span>
             `).join("")
             : "No available hosting options";
@@ -350,15 +350,15 @@ function renderModels() {
                 </p>
 
                 <div class="model-card-actions">
-                    ${website ? `<a href="${website}" target="_blank" rel="noopener noreferrer">Website ↗</a>` : ""}
-                    ${documentation ? `<a href="${documentation}" target="_blank" rel="noopener noreferrer">Docs ↗</a>` : ""}
+                    ${website ? `<a href="${website}" target="_blank" rel="noopener noreferrer">Website â†—</a>` : ""}
+                    ${documentation ? `<a href="${documentation}" target="_blank" rel="noopener noreferrer">Docs â†—</a>` : ""}
                     <button
                         type="button"
                         class="compare-toggle"
                         data-model="${escapeHTML(model.slug)}"
                         aria-pressed="${selected}"
                     >
-                        ${selected ? "Selected ✓" : "Compare"}
+                        ${selected ? "Selected âœ“" : "Compare"}
                     </button>
                 </div>
             </article>

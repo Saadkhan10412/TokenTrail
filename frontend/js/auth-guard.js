@@ -1,6 +1,6 @@
 
 (() => {
-    const API_URL = "http://127.0.0.1:8000";
+    const API_URL = "https://tokentrail-48fp.onrender.com";
     const ACCESS_KEY = "tokentrail_access_token";
     const REFRESH_KEY = "tokentrail_refresh_token";
 

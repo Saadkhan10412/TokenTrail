@@ -1,5 +1,5 @@
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://tokentrail-48fp.onrender.com";
 const token = localStorage.getItem("tokentrail_access_token");
 
 const container = document.getElementById("reel-container");
@@ -117,9 +117,9 @@ function renderSnippets() {
                 </div>
 
                 <div class="reel-actions">
-                    <button type="button" class="reel-more" data-index="${index}">Know more →</button>
+                    <button type="button" class="reel-more" data-index="${index}">Know more â†’</button>
                     <button type="button" class="save-snippet" data-index="${index}">
-                        ${snippet.is_saved ? "Saved ✓" : "Save +"}
+                        ${snippet.is_saved ? "Saved âœ“" : "Save +"}
                     </button>
                 </div>
             </div>
@@ -168,7 +168,7 @@ function updateDialogSaveButton(index) {
 
     if (!snippet || !dialogSave) return;
 
-    dialogSave.textContent = snippet.is_saved ? "Saved ✓" : "Save +";
+    dialogSave.textContent = snippet.is_saved ? "Saved âœ“" : "Save +";
 }
 
 function openSnippet(index) {
@@ -178,7 +178,7 @@ function openSnippet(index) {
     dialog.dataset.index = index;
 
     document.getElementById("dialog-meta").textContent =
-        `SNIPPET ${pad(index + 1)} / ${pad(snippets.length)} · ${snippet.category}`;
+        `SNIPPET ${pad(index + 1)} / ${pad(snippets.length)} Â· ${snippet.category}`;
 
     document.getElementById("dialog-title").textContent = snippet.title;
     document.getElementById("dialog-lead").textContent = snippet.content;
