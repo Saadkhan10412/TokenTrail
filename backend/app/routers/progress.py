@@ -97,15 +97,15 @@ def get_my_progress(
         select(ArticleView)
         .where(ArticleView.user_id == user_id)
         .order_by(ArticleView.viewed_at.desc())
-        .limit(10)
+        .limit(50)
     ).all()
     snippet_rows = db.scalars(
         select(SnippetView)
         .where(SnippetView.user_id == user_id)
         .order_by(SnippetView.viewed_at.desc())
-        .limit(10)
+        .limit(50)
     ).all()
-    recent = [
+    combined_recent = [
         RecentExploration(
             content_type="article",
             content_id=view.content_ref,
@@ -126,7 +126,18 @@ def get_my_progress(
         )
         for view in snippet_rows
     ]
-    recent.sort(key=lambda item: item.explored_at, reverse=True)
+    combined_recent.sort(key=lambda item: item.explored_at, reverse=True)
+
+    recent: list[RecentExploration] = []
+    seen_recent: set[tuple[str, str]] = set()
+    for item in combined_recent:
+        key = (item.content_type, item.content_id)
+        if key in seen_recent:
+            continue
+        seen_recent.add(key)
+        recent.append(item)
+        if len(recent) == 10:
+            break
 
     article_count = db.scalar(
         select(func.count(func.distinct(ArticleView.content_ref))).where(ArticleView.user_id == user_id)

@@ -80,8 +80,16 @@ function renderProgress(data) {
         : '<p class="dashboard-message">Topics will appear after you explore articles or snippets.</p>';
 
     const recent = document.getElementById("recent-list");
-    recent.innerHTML = data.recently_explored.length
-        ? data.recently_explored.map(item => {
+    const seenRecent = new Set();
+    const recentItems = (data.recently_explored || []).filter(item => {
+        const key = `${item.content_type}:${item.content_id}`;
+        if (seenRecent.has(key)) return false;
+        seenRecent.add(key);
+        return true;
+    }).slice(0, 10);
+
+    recent.innerHTML = recentItems.length
+        ? recentItems.map(item => {
             const external = safeExternalUrl(item.url);
             const localUrl = item.content_type === "snippet" && item.url
                 ? item.url : "";
