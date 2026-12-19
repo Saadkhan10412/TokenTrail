@@ -328,46 +328,6 @@
     font: 500 0.6rem var(--mono);
 }
 
-.model-metrics {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.6rem;
-    margin: 1.15rem 0 0;
-    padding: 0.85rem 0;
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-}
-
-.model-metrics div {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-}
-
-.model-metrics dt {
-    color: var(--muted);
-    font: 500 0.58rem var(--mono);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-}
-
-.model-metrics dd {
-    margin: 0;
-    font-size: 0.88rem;
-    font-weight: 600;
-}
-
-.model-tradeoff {
-    margin: 0.85rem 0 0;
-    color: var(--muted);
-    font-size: 0.8rem;
-    line-height: 1.55;
-}
-
-.model-tradeoff strong {
-    color: var(--ink);
-}
-
 .model-card-actions {
     display: flex;
     align-items: center;
@@ -375,18 +335,6 @@
     gap: 0.65rem 1rem;
     margin-top: auto;
     padding-top: 1.1rem;
-}
-
-.model-card-actions a {
-    color: var(--muted);
-    font: 500 0.66rem var(--mono);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    transition: color var(--transition);
-}
-
-.model-card-actions a:hover {
-    color: var(--red-deep);
 }
 
 .compare-toggle {

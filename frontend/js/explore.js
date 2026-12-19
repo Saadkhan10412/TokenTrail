@@ -1,4 +1,3 @@
-
 const API_URL = "https://tokentrail-48fp.onrender.com";
 const ACCESS_KEY = "tokentrail_access_token";
 const MAX_COMPARE = 3;
@@ -50,22 +49,6 @@ function escapeHTML(value) {
         '"': "&quot;",
         "'": "&#039;"
     })[character]);
-}
-
-function safeUrl(value) {
-    if (!value) return "";
-
-    try {
-        const url = new URL(value);
-
-        if (url.protocol === "http:" || url.protocol === "https:") {
-            return escapeHTML(url.href);
-        }
-    } catch (error) {
-        return "";
-    }
-
-    return "";
 }
 
 function formatLabel(value) {
@@ -288,70 +271,38 @@ function renderModels() {
 
     modelGrid.innerHTML = filtered.map(model => {
         const selected = selectedModels.includes(model.slug);
-        const options = getModeOptions(model);
         const capabilities = getCapabilities(model);
 
-        const tags = capabilities.length
-            ? capabilities.map(capability =>
-                `<span>${escapeHTML(capability.name)}</span>`
-            ).join("")
-            : `<span>${escapeHTML(formatLabel(model.model_type))}</span>`;
-
-        const hosting = options.length
-            ? options.map(option => `
-                <span>
-                    ${escapeHTML(option.platform?.name || "Unknown platform")}
-                    · ${escapeHTML(formatLabel(option.access_type))}
-                </span>
-            `).join("")
-            : "No available hosting options";
-
-        const website = safeUrl(model.website_url);
-        const documentation = safeUrl(model.documentation_url);
+        const capabilityTags = capabilities.map(capability =>
+            `<span>${escapeHTML(capability.name || formatLabel(capability.slug))}</span>`
+        ).join("");
 
         return `
             <article class="model-card">
                 <div class="model-card-top">
                     <span class="model-provider">
-                        ${escapeHTML(model.provider?.name || "Unknown provider")}
+                        ${escapeHTML(model.provider?.name || "Provider not specified")}
                     </span>
-                    <span class="model-category">
-                        ${escapeHTML(formatLabel(model.model_type))}
-                    </span>
+                    ${model.model_type ? `
+                        <span class="model-category">
+                            ${escapeHTML(formatLabel(model.model_type))}
+                        </span>
+                    ` : ""}
                 </div>
 
-                <h3>${escapeHTML(model.name)}</h3>
+                <h3>${escapeHTML(model.name || "Model name not specified")}</h3>
 
                 <p class="model-card-description">
-                    ${escapeHTML(model.description || "No description available.")}
+                    ${escapeHTML(model.description || "Description not specified")}
                 </p>
 
-                <div class="model-tags">
-                    ${tags}
-                </div>
-
-                <dl class="model-metrics">
-                    <div>
-                        <dt>Access</dt>
-                        <dd>${escapeHTML(formatLabel(currentMode))}</dd>
+                ${capabilityTags ? `
+                    <div class="model-tags">
+                        ${capabilityTags}
                     </div>
-                    <div>
-                        <dt>Context</dt>
-                        <dd>${escapeHTML(model.context_window ?? "Not specified")}</dd>
-                    </div>
-                    <div>
-                        <dt>Open source</dt>
-                        <dd>${model.is_open_source ? "Yes" : "No"}</dd>
-                    </div>
-                </dl>
-
-                <p class="model-tradeoff">
-                    <strong>Available on:</strong> ${hosting}
-                </p>
+                ` : ""}
 
                 <div class="model-card-actions">
-                    ${website ? `<a href="${website}" target="_blank" rel="noopener noreferrer">Website ↗</a>` : ""}
-                    ${documentation ? `<a href="${documentation}" target="_blank" rel="noopener noreferrer">Docs ↗</a>` : ""}
                     <button
                         type="button"
                         class="compare-toggle"
@@ -400,35 +351,14 @@ function renderComparison() {
             value: model => formatLabel(model.model_type)
         },
         {
-            label: "Access",
-            value: model => getModeOptions(model)
-                .map(option => formatLabel(option.access_type))
-                .join(", ") || "Not specified"
-        },
-        {
-            label: "Hosting platforms",
-            value: model => getModeOptions(model)
-                .map(option => option.platform?.name)
-                .filter(Boolean)
-                .join(", ") || "Not specified"
+            label: "Description",
+            value: model => model.description || "Not specified"
         },
         {
             label: "Capabilities",
             value: model => getCapabilities(model)
                 .map(item => item.name)
                 .join(", ") || "Not specified"
-        },
-        {
-            label: "Context window",
-            value: model => model.context_window ?? "Not specified"
-        },
-        {
-            label: "Open source",
-            value: model => model.is_open_source ? "Yes" : "No"
-        },
-        {
-            label: "Description",
-            value: model => model.description || "Not specified"
         }
     ];
 
