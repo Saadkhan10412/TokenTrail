@@ -1,6 +1,7 @@
 
 import json
 import httpx
+import re
 
 from fastapi import HTTPException
 from app.config import settings
@@ -19,13 +20,47 @@ def parse_json(content):
     if not isinstance(content, str) or not content.strip():
         raise ValueError("Empty AI response content")
 
-    start = content.find("{")
-    end = content.rfind("}")
+    content = content.strip()
+    content = re.sub(r"^```(?:json)?\s*", "", content, flags=re.I)
+    content = re.sub(r"\s*```$", "", content)
 
-    if start == -1 or end == -1:
-        raise ValueError(f"No JSON object found: {content[:200]}")
+    candidates = [content]
+    depth = 0
+    start = None
+    in_string = False
+    escaped = False
 
-    result = json.loads(content[start:end + 1])
+    for index, character in enumerate(content):
+        if in_string:
+            if escaped:
+                escaped = False
+            elif character == "\\":
+                escaped = True
+            elif character == '"':
+                in_string = False
+            continue
+
+        if character == '"':
+            in_string = True
+        elif character == "{":
+            if depth == 0:
+                start = index
+            depth += 1
+        elif character == "}" and depth > 0:
+            depth -= 1
+            if depth == 0 and start is not None:
+                candidates.append(content[start:index + 1])
+
+    result = None
+    for candidate in candidates:
+        try:
+            result = json.loads(candidate)
+            break
+        except json.JSONDecodeError:
+            continue
+
+    if result is None:
+        raise ValueError(f"No valid JSON object found: {content[:200]}")
 
     if not isinstance(result, dict):
         raise ValueError("AI response must be a JSON object")
@@ -41,6 +76,7 @@ def generate_json(prompt):
         model.strip()
         for model in settings.OPENROUTER_MODELS.split(",")
         if model.strip().endswith(":free")
+        and "baidu/" not in model.lower()
     ))
 
     if not models:
@@ -60,10 +96,18 @@ def generate_json(prompt):
                     json={
                         "model": model,
                         "messages": [
+                            {
+                                "role": "system",
+                                "content": (
+                                    "Respond with exactly one valid JSON object and "
+                                    "no markdown, code fence, commentary, or reasoning."
+                                )
+                            },
                             {"role": "user", "content": prompt}
                         ],
-                        "temperature": 0.2,
-                        "max_tokens": 2500,
+                        "temperature": 0.1,
+                        "max_tokens": 1800,
+                        "reasoning": {"enabled": False},
                         "response_format": {"type": "json_object"}
                     }
                 )

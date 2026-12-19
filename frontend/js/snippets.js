@@ -98,7 +98,6 @@ function renderSnippets() {
             <div class="reel-art" data-theme="${getTheme(snippet.category)}" data-index="${index}" role="button" tabindex="0" aria-label="Open snippet: ${escapeHTML(snippet.title)}">
                 <div class="art-top">
                     <span>TOKENTRAIL / SNIPPETS</span>
-                    <span>${pad(index + 1)}</span>
                 </div>
                 <div class="art-symbol" aria-hidden="true">${escapeHTML(getSymbol(snippet.category))}</div>
                 <div class="art-bottom">
@@ -123,8 +122,6 @@ function renderSnippets() {
                     </button>
                 </div>
             </div>
-
-            <span class="reel-number">${pad(index + 1)} / ${pad(snippets.length)}</span>
         </article>
     `).join("");
 

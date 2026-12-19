@@ -15,8 +15,10 @@ from app.services.ai.snippet_generator import (
 )
 
 
-ARTICLE_LIMIT = 6
-EVERGREEN_LIMIT = 4
+RESEARCH_LIMIT = 3
+MODEL_LIMIT = 2
+ARTICLE_LIMIT = RESEARCH_LIMIT + MODEL_LIMIT
+EVERGREEN_LIMIT = 5
 DAILY_LIMIT = 10
 STORAGE_LIMIT = 1000
 
@@ -89,6 +91,38 @@ def make_storage_space(db):
     return True
 
 
+def count_article_snippets(db, today, feed_category):
+    start = datetime.combine(today, datetime.min.time()).replace(
+        tzinfo=ZoneInfo("Asia/Kolkata")
+    )
+
+    return db.scalar(
+        select(func.count(Snippet.id))
+        .join(Article, Article.id == Snippet.article_id)
+        .where(
+            Article.feed_category == feed_category,
+            Snippet.created_at >= start
+        )
+    ) or 0
+
+
+def select_article_snippets(db, feed_category, limit):
+    if limit <= 0:
+        return []
+
+    return db.scalars(
+        select(Article)
+        .where(
+            Article.summary.is_not(None),
+            Article.summary != "",
+            Article.feed_category == feed_category,
+            ~Article.snippets.any()
+        )
+        .order_by(Article.published_at.desc().nullslast())
+        .limit(limit)
+    ).all()
+
+
 def run_snippet_generation():
     db = SessionLocal()
 
@@ -101,8 +135,13 @@ def run_snippet_generation():
     try:
         record = get_daily_record(db, today)
 
-        remaining_articles = max(
-            0, ARTICLE_LIMIT - record.article_count
+        remaining_research = max(
+            0,
+            RESEARCH_LIMIT - count_article_snippets(db, today, "Research")
+        )
+        remaining_models = max(
+            0,
+            MODEL_LIMIT - count_article_snippets(db, today, "Latest Releases")
         )
 
         remaining_evergreen = max(
@@ -110,50 +149,49 @@ def run_snippet_generation():
         )
 
         print(f"\nGeneration date: {today}")
-        print(f"Article snippets remaining: {remaining_articles}")
+        print(
+            f"Article snippets remaining: "
+            f"{remaining_research} Research, {remaining_models} AI models"
+        )
         print(f"Evergreen snippets remaining: {remaining_evergreen}")
 
-        articles = db.scalars(
-            select(Article)
-            .where(
-                Article.summary.is_not(None),
-                Article.summary != "",
-                ~Article.snippets.any()
-            )
-            .order_by(Article.published_at.desc().nullslast())
-            .limit(remaining_articles)
-        ).all()
+        article_groups = [
+            ("Research", remaining_research),
+            ("Latest Releases", remaining_models)
+        ]
 
-        print(f"\nArticles selected: {len(articles)}")
+        for feed_category, remaining in article_groups:
+            articles = select_article_snippets(db, feed_category, remaining)
+            print(f"\n{feed_category} articles selected: {len(articles)}")
 
-        for article in articles:
-            try:
-                record = get_daily_record(db, today)
+            for article in articles:
+                try:
+                    record = get_daily_record(db, today)
 
-                if record.article_count >= ARTICLE_LIMIT:
-                    break
+                    if record.article_count >= ARTICLE_LIMIT:
+                        break
 
-                if record.article_count + record.evergreen_count >= DAILY_LIMIT:
-                    break
+                    if record.article_count + record.evergreen_count >= DAILY_LIMIT:
+                        break
 
-                if not make_storage_space(db):
+                    if not make_storage_space(db):
+                        db.rollback()
+                        break
+
+                    snippet = generate_article_snippet(db, article)
+
+                    if snippet:
+                        record.article_count += 1
+                        db.commit()
+                        created += 1
+                    else:
+                        db.rollback()
+                        skipped += 1
+
+                except Exception as error:
                     db.rollback()
-                    break
-
-                snippet = generate_article_snippet(db, article)
-
-                if snippet:
-                    record.article_count += 1
-                    db.commit()
-                    created += 1
-                else:
-                    db.rollback()
-                    skipped += 1
-
-            except Exception as error:
-                db.rollback()
-                failed += 1
-                print(f"Article failed: {article.title} - {error}")
+                    failed += 1
+                    print(f"Article failed: {article.title} - {error}")
 
         record = get_daily_record(db, today)
 

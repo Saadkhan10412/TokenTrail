@@ -258,33 +258,6 @@
     letter-spacing: -0.025em;
 }
 
-.saved-tabs {
-    display: flex;
-    gap: 1.75rem;
-    border-bottom: 1px solid var(--border);
-}
-
-.saved-tab {
-    padding: 0.8rem 0;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    background: transparent;
-    color: var(--muted);
-    font: 500 0.7rem var(--mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    transition: color var(--transition), border-color var(--transition);
-}
-
-.saved-tab:hover,
-.saved-tab.active {
-    color: var(--red-deep);
-}
-
-.saved-tab.active {
-    border-bottom-color: var(--red);
-}
-
 .saved-list {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -624,10 +597,6 @@
 
     .saved-list {
         grid-template-columns: 1fr;
-    }
-
-    .saved-tabs {
-        gap: 1.1rem;
     }
 
     .stats-grid {

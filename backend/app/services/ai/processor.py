@@ -26,7 +26,7 @@ Title: {title}
 Introduction: {intro[:1200]}
 Source: {source}
 
-Return JSON only with these fields:
+Return exactly one valid JSON object with these fields and no other text:
 {{
     "is_relevant": true,
     "topic_category": "machine-learning",

@@ -1,6 +1,11 @@
 
 @echo off
-cd /d "D:\Placement Prep\TokenTrail\backend"
+cd /d "E:\TokenTrail\backend"
+
+if not exist "E:\TokenTrail\backend\.venv\Scripts\activate.bat" (
+    echo Missing virtual environment: E:\TokenTrail\backend\.venv
+    exit /b 1
+)
 
 call ".venv\Scripts\activate.bat"
 

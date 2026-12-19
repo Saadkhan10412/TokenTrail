@@ -1,14 +1,6 @@
 const API_URL = "https://tokentrail-48fp.onrender.com";
 const token = localStorage.getItem("tokentrail_access_token");
 const savedList = document.getElementById("saved-list");
-const savedTabs = document.querySelectorAll(".saved-tab");
-const savedEndpoints = {
-    snippets: "/snippets/bookmarks",
-    articles: "/articles/bookmarks",
-    models: "/explore/bookmarks/models"
-};
-
-let activeSavedType = "snippets";
 let currentProfile = null;
 
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -216,23 +208,22 @@ profileForm.addEventListener("submit", async event => {
 });
 
 // Saved content
-async function loadSavedContent(type) {
-    activeSavedType = type;
+async function loadSavedContent() {
     savedList.innerHTML = '<p class="loading-state">Loading...</p>';
     if (!token) {
         savedList.innerHTML = "<p>Please log in to view saved content.</p>";
         return;
     }
     try {
-        const data = await apiRequest(savedEndpoints[type]);
+        const data = await apiRequest("/snippets/bookmarks");
         const items = Array.isArray(data) ? data : data.items || [];
         if (!items.length) {
             savedList.innerHTML = "<p class='loading-state'>Nothing saved here yet.</p>";
             return;
         }
         savedList.innerHTML = items.map(item => `<article class="saved-item"
-            data-id="${escapeHTML(item.id)}" data-url="${escapeHTML(item.url || "")}">
-            <div><span class="saved-category">${escapeHTML(item.category || item.model_type || type)}</span>
+            data-id="${escapeHTML(item.id)}">
+            <div><span class="saved-category">${escapeHTML(item.category || "Snippet")}</span>
             <h3>${escapeHTML(item.title || item.name)}</h3></div><span aria-hidden="true">↗</span>
         </article>`).join("");
     } catch (error) {
@@ -243,18 +234,8 @@ async function loadSavedContent(type) {
 savedList.addEventListener("click", event => {
     const item = event.target.closest(".saved-item");
     if (!item) return;
-    if (activeSavedType === "snippets") {
-        window.location.href = `snippets.html?id=${encodeURIComponent(item.dataset.id)}`;
-    } else if (activeSavedType === "articles" && safeExternalUrl(item.dataset.url)) {
-        window.open(safeExternalUrl(item.dataset.url), "_blank", "noopener,noreferrer");
-    }
+    window.location.href = `snippets.html?id=${encodeURIComponent(item.dataset.id)}`;
 });
-
-savedTabs.forEach(tab => tab.addEventListener("click", () => {
-    savedTabs.forEach(item => item.classList.remove("active"));
-    tab.classList.add("active");
-    loadSavedContent(tab.dataset.type);
-}));
 
 async function loadProgress() {
     if (!token) {
@@ -272,5 +253,5 @@ document.getElementById("current-date").textContent = new Date().toLocaleDateStr
     day: "numeric", month: "long", year: "numeric"
 });
 loadProfile();
-loadSavedContent("snippets");
+loadSavedContent();
 loadProgress();

@@ -110,7 +110,7 @@ Article title: {article.title}
 Article summary: {article.summary or ""}
 Article content: {(article.content or "")[:3000]}
 
-Return JSON only:
+Return exactly one valid JSON object and no other text:
 {{
     "title": "A catchy question?",
     "content": "A complete and understandable explanation.",
@@ -162,7 +162,7 @@ Create one original evergreen AI learning snippet for TokenTrail.
 Existing questions:
 {existing_titles}
 
-Return JSON only:
+Return exactly one valid JSON object and no other text:
 {{
     "title": "A catchy question?",
     "content": "A complete and understandable explanation.",
