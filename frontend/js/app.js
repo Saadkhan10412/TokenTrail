@@ -73,7 +73,7 @@ const modalTags = document.querySelector("#modal-tags");
 const originalLink = document.querySelector("#original-link");
 const modalSourceNote = document.querySelector("#modal-source-note");
 
-let currentFeed = "repos";
+let currentFeed = "research";
 let previousFocus;
 
 async function fetchFeed(name) {
@@ -306,4 +306,4 @@ overlay.addEventListener("keydown", event => {
     }
 });
 
-renderFeed("repos");
+renderFeed("research");
