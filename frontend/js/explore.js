@@ -16,6 +16,12 @@ const compareStatus = document.getElementById("compare-status");
 const directoryStatus = document.getElementById("directory-status");
 const modelCount = document.getElementById("model-count");
 
+function setModelCount(count) {
+    if (modelCount) {
+        modelCount.textContent = count;
+    }
+}
+
 const modeContent = {
     free: {
         eyebrow: "ZERO-COST ACCESS",
@@ -202,7 +208,7 @@ async function setMode(mode) {
 
     directory.hidden = false;
 
-    modelCount.textContent = "LOADING...";
+    setModelCount("LOADING...");
     directoryStatus.textContent = "Loading models...";
 
     const currentRequest = ++requestNumber;
@@ -218,7 +224,7 @@ async function setMode(mode) {
         if (currentRequest !== requestNumber) return;
 
         models = [];
-        modelCount.textContent = "00 MODELS";
+        setModelCount("00 MODELS");
         directoryStatus.textContent = error.message;
         modelGrid.innerHTML = "";
         emptyState.hidden = true;
@@ -267,7 +273,7 @@ function renderModels() {
         filtered.sort((a, b) => b.name.localeCompare(a.name));
     }
 
-    modelCount.textContent = `${pad(filtered.length)} MODELS`;
+    setModelCount(`${pad(filtered.length)} MODELS`);
 
     modelGrid.innerHTML = filtered.map(model => {
         const selected = selectedModels.includes(model.slug);
