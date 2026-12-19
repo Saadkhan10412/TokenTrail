@@ -136,6 +136,6 @@ Issues and pull requests are welcome. For a substantial change, open an issue fi
 
 No open-source license is currently included in this repository. Unless the project owner adds one, all rights are reserved and reuse is not granted by default.
 
----
+## Join the Trail
 
-Made for curious minds following the fast-moving world of AI.
+If TokenTrail helps you keep up with AI, give the repository a ⭐, open an issue with feedback, or contribute a feature. Structured learning paths and the Know AI/ML course are next on the trail, and ideas for both are welcome.
