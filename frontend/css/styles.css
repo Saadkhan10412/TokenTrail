@@ -291,8 +291,8 @@ main {
 
 .hero h1 .hero-line {
     display: block;
-    overflow: hidden;
-    padding-bottom: 0.08em;
+    overflow: visible;
+    padding-bottom: 0.16em;
 }
 
 .hero h1 .hero-line-inner {
