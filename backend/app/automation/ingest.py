@@ -1,7 +1,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import select, delete, text
+from sqlalchemy import select
 
 from app.database import SessionLocal
 from app.models.content import Article, Category, Source
@@ -37,6 +37,14 @@ def ingest_articles():
             for source in db.scalars(select(Source)).all()
         }
 
+        existing_urls = set(
+            db.scalars(
+                select(Article.original_url).where(
+                    Article.original_url.is_not(None)
+                )
+            ).all()
+        )
+
         seen = set()
 
         for articles in results.values():
@@ -49,6 +57,11 @@ def ingest_articles():
                         continue
 
                     seen.add(url)
+
+                    if url in existing_urls:
+                        skipped += 1
+                        print("Skipped: Article already exists")
+                        continue
 
                     print(f"\nProcessing: {item['title']}")
 
@@ -114,11 +127,6 @@ def ingest_articles():
             return
 
         print(f"\nNew articles prepared: {len(articles_to_insert)}")
-        print("Replacing previous article feed...")
-
-        db.execute(text("DELETE FROM public.article_tags"))
-        db.execute(delete(Article))
-
         db.add_all(articles_to_insert)
         db.commit()
 

@@ -68,7 +68,7 @@ def parse_json(content):
     return result
 
 
-def generate_json(prompt):
+def generate_json(prompt, temperature=0.1):
     if not settings.OPENROUTER_API_KEY:
         raise HTTPException(500, "OpenRouter API key is missing")
 
@@ -105,7 +105,7 @@ def generate_json(prompt):
                             },
                             {"role": "user", "content": prompt}
                         ],
-                        "temperature": 0.1,
+                        "temperature": temperature,
                         "max_tokens": 1800,
                         "reasoning": {"enabled": False},
                         "response_format": {"type": "json_object"}

@@ -3,6 +3,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import select, delete, exists, func
+from sqlalchemy.exc import IntegrityError
 
 from app.database import SessionLocal
 from app.models.content import Article, Snippet
@@ -31,7 +32,6 @@ def get_daily_record(db, today):
     record = db.scalar(
         select(SnippetGeneration)
         .where(SnippetGeneration.generation_date == today)
-        .with_for_update()
     )
 
     if not record:
@@ -41,13 +41,15 @@ def get_daily_record(db, today):
             evergreen_count=0
         )
         db.add(record)
-        db.commit()
 
-        record = db.scalar(
-            select(SnippetGeneration)
-            .where(SnippetGeneration.generation_date == today)
-            .with_for_update()
-        )
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            record = db.scalar(
+                select(SnippetGeneration)
+                .where(SnippetGeneration.generation_date == today)
+            )
 
     return record
 

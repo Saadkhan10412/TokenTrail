@@ -156,11 +156,17 @@ def generate_evergreen_snippet(db: Session):
         )
     ).all()
 
-    prompt = f"""
+    rejected_titles = []
+
+    for attempt in range(3):
+        prompt = f"""
 Create one original evergreen AI learning snippet for TokenTrail.
 
 Existing questions:
-{existing_titles}
+{existing_titles + rejected_titles}
+
+Do not use or closely paraphrase any existing question.
+Generate a genuinely different AI concept on this attempt.
 
 Return exactly one valid JSON object and no other text:
 {{
@@ -184,10 +190,14 @@ Rules:
 - Reading time must be an integer in minutes.
 """
 
-    result = generate_json(prompt)
+        result = generate_json(prompt, temperature=0.8)
+        snippet = create_snippet(db, result, category_ids)
 
-    return create_snippet(
-        db,
-        result,
-        category_ids
-    )
+        if snippet:
+            return snippet
+
+        title = result.get("title") if isinstance(result, dict) else None
+        if isinstance(title, str) and title.strip():
+            rejected_titles.append(title.strip())
+
+    return None

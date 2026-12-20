@@ -111,10 +111,6 @@ function renderSnippets() {
                 <h2>${escapeHTML(snippet.title)}</h2>
                 <p class="reel-intro">${escapeHTML(getPreview(snippet.content))}</p>
 
-                <div class="reel-tags">
-                    <span>${escapeHTML(snippet.difficulty || "AI Knowledge")}</span>
-                </div>
-
                 <div class="reel-actions">
                     <button type="button" class="reel-more" data-index="${index}">Know more →</button>
                     <button type="button" class="save-snippet" data-index="${index}">
@@ -175,15 +171,12 @@ function openSnippet(index) {
     dialog.dataset.index = index;
 
     document.getElementById("dialog-meta").textContent =
-        `SNIPPET ${pad(index + 1)} / ${pad(snippets.length)} · ${snippet.category}`;
+        snippet.category;
 
     document.getElementById("dialog-title").textContent = snippet.title;
     document.getElementById("dialog-lead").textContent = snippet.content;
     document.getElementById("dialog-takeaway").textContent =
         snippet.takeaway || "Keep exploring to build your AI knowledge.";
-
-    document.getElementById("dialog-detail").innerHTML = "";
-    document.getElementById("dialog-related").innerHTML = "";
 
     updateDialogSaveButton(index);
     dialog.showModal();
