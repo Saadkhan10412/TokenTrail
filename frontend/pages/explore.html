@@ -54,6 +54,37 @@
             </div>
 
             <section class="directory" id="directory">
+                <div class="local-config" id="local-config" hidden>
+                    <div class="local-config-heading">
+                        <div>
+                            <p class="eyebrow">SYSTEM CONFIGURATION</p>
+                            <h3>Find models for this PC.</h3>
+                        </div>
+                        <button type="button" class="text-button" id="clear-local-config">Clear</button>
+                    </div>
+                    <div class="local-config-fields">
+                        <label>
+                            <span>RAM (GB)</span>
+                            <input id="local-ram" type="number" min="1" max="256" step="1" placeholder="e.g. 16">
+                        </label>
+                        <label>
+                            <span>Free storage (GB)</span>
+                            <input id="local-storage" type="number" min="1" max="4096" step="1" placeholder="e.g. 100">
+                        </label>
+                        <label>
+                            <span>GPU VRAM (GB, optional)</span>
+                            <input id="local-gpu" type="number" min="1" max="256" step="1" placeholder="e.g. 8">
+                        </label>
+                        <label>
+                            <span>Chip / processor (optional)</span>
+                            <input id="local-chip" type="text" placeholder="e.g. Apple M2 or Ryzen 7">
+                        </label>
+                    </div>
+                    <p class="local-config-note" id="local-config-note">
+                        Add RAM and storage to filter the local catalogue.
+                    </p>
+                </div>
+
                 <div class="directory-toolbar">
                     <div class="search-box">
                         <span>⌕</span>

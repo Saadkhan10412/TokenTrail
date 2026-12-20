@@ -129,6 +129,66 @@
     padding-top: 2.25rem;
 }
 
+.local-config {
+    margin-bottom: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--paper-elevated);
+}
+
+.local-config-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.local-config-heading h3 {
+    margin: 0.15rem 0 0;
+    font: 600 1.35rem/1.1 var(--display);
+}
+
+.local-config-fields {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.local-config-fields label {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.local-config-fields label span {
+    color: var(--muted);
+    font: 500 0.64rem var(--mono);
+    letter-spacing: 0.04em;
+}
+
+.local-config-fields input {
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    color: var(--ink);
+}
+
+.local-config-fields input:focus {
+    outline: none;
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px var(--red-tint);
+}
+
+.local-config-note {
+    margin: 0.75rem 0 0;
+    color: var(--muted);
+    font: 500 0.68rem/1.45 var(--mono);
+}
+
 .directory-toolbar {
     display: grid;
     grid-template-columns: minmax(200px, 1fr) 200px 200px;
@@ -434,6 +494,10 @@
     text-transform: uppercase;
 }
 
+.local-hardware-tags {
+    margin-top: 0.55rem;
+}
+
 @media (max-width: 960px) {
     .model-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -445,6 +509,10 @@
 
     .search-box {
         grid-column: 1 / -1;
+    }
+
+    .local-config-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
@@ -468,6 +536,10 @@
     .directory-heading {
         flex-direction: column;
         align-items: flex-start;
+    }
+
+    .local-config-fields {
+        grid-template-columns: 1fr;
     }
 
     .compare-panel {

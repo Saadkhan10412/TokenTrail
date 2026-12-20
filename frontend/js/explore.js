@@ -15,6 +15,15 @@ const compareCount = document.getElementById("compare-count");
 const compareStatus = document.getElementById("compare-status");
 const directoryStatus = document.getElementById("directory-status");
 const modelCount = document.getElementById("model-count");
+const localConfig = document.getElementById("local-config");
+const localRam = document.getElementById("local-ram");
+const localStorageInput = document.getElementById("local-storage");
+const localGpu = document.getElementById("local-gpu");
+const localChip = document.getElementById("local-chip");
+const localConfigNote = document.getElementById("local-config-note");
+const clearLocalConfig = document.getElementById("clear-local-config");
+
+const LOCAL_CONFIG_KEY = "tokentrail_local_hardware";
 
 function setModelCount(count) {
     if (modelCount) {
@@ -84,6 +93,67 @@ function getModeOptions(model) {
 
 function getCapabilities(model) {
     return model.capabilities || [];
+}
+
+function getLocalHardwareConfig() {
+    return {
+        ram: Number(localRam.value) || 0,
+        storage: Number(localStorageInput.value) || 0,
+        gpu: Number(localGpu.value) || 0,
+        chip: localChip.value.trim()
+    };
+}
+
+function saveLocalHardwareConfig() {
+    localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(getLocalHardwareConfig()));
+}
+
+function loadLocalHardwareConfig() {
+    try {
+        const config = JSON.parse(localStorage.getItem(LOCAL_CONFIG_KEY) || "{}");
+        localRam.value = config.ram || "";
+        localStorageInput.value = config.storage || "";
+        localGpu.value = config.gpu || "";
+        localChip.value = config.chip || "";
+    } catch (error) {
+        localRam.value = "";
+        localStorageInput.value = "";
+        localGpu.value = "";
+        localChip.value = "";
+    }
+}
+
+function getModelHardwareEstimate(model) {
+    const text = [
+        model.description,
+        ...getAccessOptions(model).map(option => option.notes)
+    ].filter(Boolean).join(" ");
+
+    const rangeMatches = [...text.matchAll(/(\d+(?:\.\d+)?)\s*(?:-|–|to)\s*(\d+(?:\.\d+)?)\s*GB(?:\s*RAM|\s*or\s*VRAM|\s*\/VRAM)?/gi)];
+    const singleMatches = [...text.matchAll(/(?:under|roughly|about|approximately)?\s*(\d+(?:\.\d+)?)\s*GB\s*(?:RAM|VRAM)/gi)];
+    const values = [];
+
+    rangeMatches.forEach(match => values.push(Number(match[2])));
+    singleMatches.forEach(match => values.push(Number(match[1])));
+
+    const ramGb = values.length ? Math.max(...values) : 4;
+    const estimatedStorageGb = Math.ceil(ramGb * 1.5);
+
+    return { ramGb, estimatedStorageGb };
+}
+
+function updateLocalConfigNote() {
+    if (currentMode !== "local") return;
+
+    const config = getLocalHardwareConfig();
+
+    if (!config.ram && !config.storage) {
+        localConfigNote.textContent = "Add RAM and storage to filter the local catalogue.";
+        return;
+    }
+
+    localConfigNote.textContent =
+        `Filtering for ${config.ram ? `${config.ram} GB RAM` : "any RAM"}${config.storage ? ` and ${config.storage} GB free storage` : ""}${config.gpu ? ` with ${config.gpu} GB GPU VRAM` : ""}.`;
 }
 
 function updateCompare() {
@@ -207,6 +277,12 @@ async function setMode(mode) {
     document.getElementById("directory-description").textContent = content.description;
 
     directory.hidden = false;
+    localConfig.hidden = mode !== "local";
+
+    if (mode === "local") {
+        loadLocalHardwareConfig();
+        updateLocalConfigNote();
+    }
 
     setModelCount("LOADING...");
     directoryStatus.textContent = "Loading models...";
@@ -234,6 +310,7 @@ async function setMode(mode) {
 function renderModels() {
     const query = modelSearch.value.toLowerCase().trim();
     const category = categoryFilter.value;
+    const hardwareConfig = getLocalHardwareConfig();
 
     const filtered = models.filter(model => {
         const matchesCategory =
@@ -262,7 +339,27 @@ function renderModels() {
             ...options.map(option => option.access_type)
         ].filter(Boolean).join(" ").toLowerCase();
 
-        return matchesCategory && searchable.includes(query);
+        if (!matchesCategory || !searchable.includes(query)) return false;
+
+        if (currentMode === "local" && (hardwareConfig.ram || hardwareConfig.storage)) {
+            const estimate = getModelHardwareEstimate(model);
+
+            if (hardwareConfig.ram && estimate.ramGb > hardwareConfig.ram) return false;
+            if (hardwareConfig.storage && estimate.estimatedStorageGb > hardwareConfig.storage) return false;
+
+            if (hardwareConfig.gpu) {
+                const text = [
+                    model.description,
+                    ...getAccessOptions(model).map(option => option.notes)
+                ].filter(Boolean).join(" ").toLowerCase();
+
+                if (text.includes("vram")) {
+                    if (estimate.ramGb > hardwareConfig.gpu) return false;
+                }
+            }
+        }
+
+        return true;
     });
 
     if (sortModels.value === "name-asc") {
@@ -278,6 +375,9 @@ function renderModels() {
     modelGrid.innerHTML = filtered.map(model => {
         const selected = selectedModels.includes(model.slug);
         const capabilities = getCapabilities(model);
+        const hardwareEstimate = currentMode === "local"
+            ? getModelHardwareEstimate(model)
+            : null;
 
         const capabilityTags = capabilities.map(capability =>
             `<span>${escapeHTML(capability.name || formatLabel(capability.slug))}</span>`
@@ -305,6 +405,12 @@ function renderModels() {
                 ${capabilityTags ? `
                     <div class="model-tags">
                         ${capabilityTags}
+                    </div>
+                ` : ""}
+                ${hardwareEstimate ? `
+                    <div class="model-tags local-hardware-tags">
+                        <span>${hardwareEstimate.ramGb} GB RAM est.</span>
+                        <span>${hardwareEstimate.estimatedStorageGb} GB storage est.</span>
                     </div>
                 ` : ""}
 
@@ -423,6 +529,24 @@ modelGrid.addEventListener("click", event => {
 });
 
 compareButton.addEventListener("click", renderComparison);
+
+[localRam, localStorageInput, localGpu, localChip].forEach(input => {
+    input.addEventListener("input", () => {
+        saveLocalHardwareConfig();
+        updateLocalConfigNote();
+        renderModels();
+    });
+});
+
+clearLocalConfig.addEventListener("click", () => {
+    localRam.value = "";
+    localStorageInput.value = "";
+    localGpu.value = "";
+    localChip.value = "";
+    saveLocalHardwareConfig();
+    updateLocalConfigNote();
+    renderModels();
+});
 
 document.getElementById("close-compare").addEventListener("click", () => {
     comparePanel.hidden = true;
