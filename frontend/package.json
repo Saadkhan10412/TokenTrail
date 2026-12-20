@@ -1,0 +1,20 @@
+{
+  "name": "tokentrail-frontend",
+  "version": "1.0.0",
+  "description": "TokenTrail - The AI Scene, Decoded",
+  "type": "module",
+  "scripts": {
+    "dev": "echo 'Development server not configured'",
+    "build": "echo 'Build script not configured'"
+  },
+  "keywords": [
+    "ai",
+    "news",
+    "analytics"
+  ],
+  "author": "Saad Khan",
+  "license": "ISC",
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
+}
