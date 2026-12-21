@@ -11,8 +11,19 @@ from app.services.ai.processor import process_article
 
 AI_SUMMARY_CATEGORIES = {
     "AI Industry",
+    "Research",
     "Developer Updates"
 }
+
+FEED_CATEGORIES = (
+    "AI Industry",
+    "Latest Releases",
+    "Research",
+    "Developer Updates",
+    "Top Repos"
+)
+
+MAX_ARTICLES_PER_FEED = 10
 
 
 def ingest_articles():
@@ -25,6 +36,11 @@ def ingest_articles():
     failed = 0
     ai_calls = 0
     articles_to_insert = []
+    updated = 0
+    desired_urls = {
+        feed_category: set()
+        for feed_category in FEED_CATEGORIES
+    }
 
     try:
         categories = {
@@ -37,13 +53,14 @@ def ingest_articles():
             for source in db.scalars(select(Source)).all()
         }
 
-        existing_urls = set(
-            db.scalars(
-                select(Article.original_url).where(
+        existing_articles = {
+            article.original_url: article
+            for article in db.scalars(
+                select(Article).where(
                     Article.original_url.is_not(None)
                 )
             ).all()
-        )
+        }
 
         seen = set()
 
@@ -57,11 +74,6 @@ def ingest_articles():
                         continue
 
                     seen.add(url)
-
-                    if url in existing_urls:
-                        skipped += 1
-                        print("Skipped: Article already exists")
-                        continue
 
                     print(f"\nProcessing: {item['title']}")
 
@@ -102,6 +114,29 @@ def ingest_articles():
                         print("Skipped: Category not found")
                         continue
 
+                    if len(desired_urls[feed_category]) >= MAX_ARTICLES_PER_FEED:
+                        skipped += 1
+                        continue
+
+                    desired_urls[feed_category].add(url)
+
+                    existing_article = existing_articles.get(url)
+
+                    if existing_article:
+                        existing_article.category_id = category_id
+                        existing_article.title = item["title"]
+                        existing_article.summary = summary
+                        existing_article.content = item.get("summary")
+                        existing_article.feed_category = feed_category
+                        existing_article.published_at = datetime.fromisoformat(
+                            item["published"]
+                        )
+                        existing_article.source_id = sources.get(item["source"])
+                        updated += 1
+                        skipped += 1
+                        print("Updated: Existing article category")
+                        continue
+
                     article = Article(
                         source_id=sources.get(item["source"]),
                         category_id=category_id,
@@ -121,16 +156,30 @@ def ingest_articles():
                     failed += 1
                     print(f"Failed: {item.get('title', 'Unknown')} - {error}")
 
-        if not articles_to_insert:
-            print("\nNo valid articles found.")
-            print("Existing articles have been preserved.")
-            return
+        removed = 0
+        for feed_category in FEED_CATEGORIES:
+            stored_articles = db.scalars(
+                select(Article).where(
+                    Article.feed_category == feed_category
+                )
+            ).all()
 
-        print(f"\nNew articles prepared: {len(articles_to_insert)}")
-        db.add_all(articles_to_insert)
+            for stored_article in stored_articles:
+                if stored_article.original_url not in desired_urls[feed_category]:
+                    db.delete(stored_article)
+                    removed += 1
+
+        if articles_to_insert:
+            print(f"\nNew articles prepared: {len(articles_to_insert)}")
+            db.add_all(articles_to_insert)
+
         db.commit()
-
         inserted = len(articles_to_insert)
+
+        if updated:
+            print(f"Existing articles updated: {updated}")
+        if removed:
+            print(f"Old articles removed: {removed}")
 
         print("\nArticle feed refreshed successfully")
 

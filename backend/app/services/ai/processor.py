@@ -20,7 +20,7 @@ FEED_CATEGORIES = [
 
 def process_article(title: str, intro: str, source: str):
     prompt = f"""
-Analyze this article for TokenTrail.
+Classify this AI article for TokenTrail.
 
 Title: {title}
 Introduction: {intro[:1200]}
@@ -36,6 +36,14 @@ Return exactly one valid JSON object with these fields and no other text:
 
 Rules:
 - Only accept content genuinely related to AI.
+- AI Industry: company, market, policy, funding, acquisition, partnership, leadership, regulation, lawsuit, or business/deployment news about AI. Examples: Anthropic funding; OpenAI partnership; AI policy changes.
+- Latest Releases: announcement of a newly released or newly available AI model, model version, app, product, platform, API, or major software release. Do not use this for general company news or academic papers.
+- Research: academic findings or technical AI research about new methods, experiments, benchmarks, datasets, theories, or techniques. Examples: machine unlearning, a new training technique, benchmark results, a research paper.
+- Developer Updates: practical ecosystem updates for developers, such as SDK/API/framework/library/tool releases, open-source repositories, documentation, developer tooling, or runtime changes.
+- If the title and introduction conflict, use the most specific content.
+- Prefer Research for new technical techniques or experiments, even when a company published them.
+- Prefer Latest Releases for a named model or product release, not for a research paper.
+- Prefer AI Industry for company/business news without a named model or developer release.
 - topic_category must be one of: {", ".join(TOPIC_CATEGORIES)}
 - feed_category must be one of: {", ".join(FEED_CATEGORIES)}
 - Summary must be 2-3 concise sentences.
@@ -48,7 +56,9 @@ Rules:
     if not isinstance(result, dict):
         raise ValueError("Invalid AI response")
 
-    if not result["is_relevant"]:
+    if result.get("is_relevant") is not True:
+        if "is_relevant" not in result:
+            raise ValueError("Invalid AI response")
         return {
             "is_relevant": False,
             "topic_category": None,

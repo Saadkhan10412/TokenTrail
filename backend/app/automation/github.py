@@ -7,119 +7,70 @@ from datetime import date, timedelta
 def fetch_github_repos():
     since = date.today() - timedelta(days=14)
 
-    groups = [
-        {
-            "name": "AI agents",
-            "limit": 3,
-            "topics": ["ai-agents"]
-        },
-        {
-            "name": "LLMs",
-            "limit": 2,
-            "topics": ["llm"]
-        },
-        {
-            "name": "Developer tools",
-            "limit": 2,
-            "topics": ["developer-tools"]
-        },
-        {
-            "name": "Computer vision",
-            "limit": 1,
-            "topics": ["computer-vision"]
-        },
-        {
-            "name": "Machine learning",
-            "limit": 1,
-            "topics": ["machine-learning"]
-        },
-        {
-            "name": "General AI",
-            "limit": 1,
-            "topics": ["artificial-intelligence"]
-        }
+    queries = [
+        f"topic:ai-agents created:>={since} fork:false archived:false",
+        f"topic:llm created:>={since} fork:false archived:false",
+        f"topic:developer-tools created:>={since} fork:false archived:false",
+        f"topic:machine-learning created:>={since} fork:false archived:false",
+        f"topic:computer-vision created:>={since} fork:false archived:false",
+        f"topic:artificial-intelligence created:>={since} fork:false archived:false",
+        f"AI API created:>={since} fork:false archived:false",
+        f"reverse engineering AI created:>={since} fork:false archived:false",
     ]
 
-    candidates = {}
+    candidates = []
     seen = set()
 
     with httpx.Client(timeout=20) as client:
-        for group in groups:
-            candidates[group["name"]] = []
-
-            for topic in group["topics"]:
-                try:
-                    response = client.get(
-                        "https://api.github.com/search/repositories",
-                        params={
-                            "q": (
-                                f"topic:{topic} created:>={since} "
-                                "fork:false archived:false"
-                            ),
-                            "sort": "stars",
-                            "order": "desc",
-                            "per_page": 30
-                        },
-                        headers={
-                            "Accept": "application/vnd.github+json",
-                            "User-Agent": "TokenTrail/1.0"
-                        }
-                    )
-
-                    response.raise_for_status()
-                except httpx.HTTPError as error:
-                    print(f"Could not fetch {group['name']}: {error}")
-                    continue
-
-                for repo in response.json().get("items", []):
-                    name = repo["full_name"]
-
-                    if name in seen:
-                        continue
-
-                    if repo["stargazers_count"] < 10:
-                        continue
-
-                    candidates[group["name"]].append({
-                        "name": name,
-                        "description": repo.get("description"),
-                        "url": repo["html_url"],
-                        "stars": repo["stargazers_count"],
-                        "language": repo.get("language"),
-                        "created_at": repo["created_at"],
-                        "topics": repo.get("topics", []),
-                        "category": group["name"]
-                    })
-
-    repos = []
-
-    for group in groups:
-        selected = candidates[group["name"]]
-        selected.sort(
-            key=lambda repo: (
-                repo["stars"],
-                repo["created_at"] or ""
-            ),
-            reverse=True
-        )
-
-        for repo in selected:
-            if len([
-                item for item in repos
-                if item["category"] == group["name"]
-            ]) >= group["limit"]:
-                break
-
-            if repo["name"] in seen:
+        for query in queries:
+            try:
+                response = client.get(
+                    "https://api.github.com/search/repositories",
+                    params={
+                        "q": query,
+                        "sort": "stars",
+                        "order": "desc",
+                        "per_page": 30
+                    },
+                    headers={
+                        "Accept": "application/vnd.github+json",
+                        "User-Agent": "TokenTrail/1.0"
+                    }
+                )
+                response.raise_for_status()
+            except httpx.HTTPError as error:
+                print(f"Could not fetch AI repositories: {error}")
                 continue
 
-            seen.add(repo["name"])
-            repos.append(repo)
+            for repo in response.json().get("items", []):
+                name = repo["full_name"]
 
-    repos.sort(key=lambda repo: repo["stars"], reverse=True)
-    return repos[:10]
+                if name in seen:
+                    continue
 
-    return repos
+                if repo["stargazers_count"] < 10:
+                    continue
+
+                seen.add(name)
+                candidates.append({
+                    "name": name,
+                    "description": repo.get("description"),
+                    "url": repo["html_url"],
+                    "stars": repo["stargazers_count"],
+                    "language": repo.get("language"),
+                    "created_at": repo["created_at"],
+                    "topics": repo.get("topics", []),
+                    "category": "AI"
+                })
+
+    candidates.sort(
+        key=lambda repo: (
+            repo["stars"],
+            repo["created_at"] or ""
+        ),
+        reverse=True
+    )
+    return candidates[:10]
 
 
 if __name__ == "__main__":

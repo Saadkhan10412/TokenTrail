@@ -113,11 +113,53 @@ def get_published_date(entry):
 
 def classify_entry(source, entry):
     source_name = source.name.lower()
+    title = (entry.get("title") or "").lower()
+    summary = clean_html(entry.get("summary", "")).lower()
+    text = f"{title} {summary}"
+
+    research_terms = (
+        "arxiv", "paper", "research", "study", "benchmark",
+        "experiment", "experiments", "method", "technique",
+        "machine unlearning", "state-of-the-art", "sota",
+        "training method", "ablation", "dataset"
+    )
+    release_terms = (
+        "new model", "model release", "release", "launch",
+        "unveils", "unveiled", "introducing", "now available",
+        "version", "preview", "beta"
+    )
+    industry_terms = (
+        "funding", "fundraise", "raised", "acquisition", "acquires",
+        "partnership", "ipo", "valuation", "lawsuit", "regulation",
+        "policy", "investment", "revenue", "layoff", "ceo", "antitrust",
+        "anthropic", "openai", "google", "meta", "microsoft", "nvidia"
+    )
+    developer_terms = (
+        "api", "sdk", "framework", "library", "github",
+        "open-source", "open source", "developer", "documentation",
+        "plugin", "extension", "runtime", "package"
+    )
 
     if "arxiv" in source_name or "google research" in source_name:
+        if any(term in text for term in ("introducing", "launch", "release", "unveils")):
+            return "Latest Releases"
         return "Research"
 
     if "hugging face" in source_name:
+        if any(term in text for term in release_terms):
+            return "Latest Releases"
+        return "Developer Updates"
+
+    if any(term in text for term in research_terms):
+        return "Research"
+
+    if any(term in text for term in release_terms):
+        return "Latest Releases"
+
+    if any(term in text for term in industry_terms):
+        return "AI Industry"
+
+    if any(term in text for term in developer_terms):
         return "Developer Updates"
 
     if "industry" in source_name or "techcrunch ai" in source_name:
